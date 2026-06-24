@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS Resume Builder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f7fa; color: #2d3748; height: 100vh; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  .topbar { background: white; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar h1 { font-size: 18px; font-weight: 600; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+  .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-secondary { background: #edf2f7; color: #4a5568; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .select { padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; background: white; cursor: pointer; }
+  .main { display: flex; flex: 1; overflow: hidden; }
+  .sidebar { width: 380px; background: white; border-right: 1px solid #e2e8f0; overflow-y: auto; flex-shrink: 0; }
+  .nav-tabs { display: flex; border-bottom: 1px solid #e2e8f0; padding: 0 16px; position: sticky; top: 0; background: white; z-index: 10; flex-wrap: wrap; }
+  .nav-tab { padding: 12px 8px; font-size: 12px; color: #718096; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .nav-tab.active { color: #667eea; border-bottom-color: #667eea; font-weight: 500; }
+  .form-section { padding: 20px; display: none; }
+  .form-section.active { display: block; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: #4a5568; margin-bottom: 6px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; font-family: inherit; transition: border-color 0.2s; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .section-title { font-size: 15px; font-weight: 600; color: #2d3748; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .add-btn { padding: 6px 12px; background: #ebf8ff; color: #3182ce; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; }
+  .add-btn:hover { background: #bee3f8; }
+  .item-card { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .item-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .item-card-title { font-size: 13px; font-weight: 600; color: #2d3748; }
+  .remove-btn { padding: 4px 8px; background: #fed7d7; color: #c53030; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
+  .remove-btn:hover { background: #feb2b2; }
+  .achievement-item { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+  .achievement-item input { flex: 1; }
+  .achievement-item button { flex-shrink: 0; padding: 8px 10px; background: #fed7d7; color: #c53030; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .skill-group { margin-bottom: 14px; padding: 12px; background: #f7fafc; border-radius: 6px; }
+  .skill-group-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .preview-container { flex: 1; overflow: hidden; position: relative; }
+  .preview-header { padding: 12px 20px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #718096; }
+  .preview-frame { width: 100%; height: calc(100% - 45px); border: none; background: white; }
+  .checkbox-group { display: flex; align-items: center; gap: 8px; }
+  .checkbox-group input { width: auto; }
+  .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: #2d3748; color: white; border-radius: 8px; font-size: 13px; z-index: 1000; opacity: 0; transform: translateY(-20px); transition: all 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: #48bb78; }
+  .toast.error { background: #f56565; }
+  .empty-state { text-align: center; padding: 60px 20px; color: #a0aec0; }
+  .empty-state p { font-size: 13px; margin-top: 10px; }
+  .ai-btn { padding: 6px 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.2s; }
+  .ai-btn:hover { opacity: 0.9; }
+  .ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ai-btn-small { padding: 4px 8px; font-size: 10px; }
+  .ai-tag { display: inline-block; padding: 2px 8px; background: #e9d8fd; color: #6b46c1; border-radius: 10px; font-size: 10px; font-weight: 500; }
+  .question-box { background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+  .question-box-title { font-size: 12px; font-weight: 600; color: #276749; margin-bottom: 6px; }
+  .question-item { font-size: 12px; color: #2f855a; margin-bottom: 4px; padding-left: 12px; position: relative; }
+  .question-item:before { content: '?'; position: absolute; left: 0; color: #48bb78; font-weight: bold; }
+  .polish-result-box { background: #ebf8ff; border: 1px solid #90cdf4; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+  .polish-result-title { font-size: 12px; font-weight: 600; color: #2b6cb0; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .apply-btn { padding: 3px 8px; background: #4299e1; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 10px; }
+  .apply-btn:hover { background: #3182ce; }
+  .polish-text { font-size: 12px; color: #2c5282; line-height: 1.5; white-space: pre-wrap; }
+  .jd-input { width: 100%; min-height: 150px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-family: inherit; resize: vertical; }
+  .jd-input:focus { outline: none; border-color: #667eea; }
+  .analyze-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; margin-top: 12px; }
+  .analyze-btn:hover { opacity: 0.9; }
+  .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .analysis-result { margin-top: 20px; }
+  .score-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 20px; }
+  .score-number { font-size: 48px; font-weight: 700; }
+  .score-label { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+  .keywords-section { margin-bottom: 16px; }
+  .keywords-section-title { font-size: 13px; font-weight: 600; color: #2d3748; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .keyword-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; margin: 3px; }
+  .keyword-matched { background: #c6f6d5; color: #22543d; }
+  .keyword-missing { background: #fed7d7; color: #742a2a; }
+  .suggestions-list { list-style: none; padding: 0; }
+  .suggestion-item { padding: 10px 12px; background: #f7fafc; border-radius: 6px; margin-bottom: 6px; font-size: 13px; color: #4a5568; border-left: 3px solid #667eea; }
+  .summary-ai-section { margin-top: 12px; padding: 12px; background: #faf5ff; border-radius: 8px; border: 1px solid #d6bcfa; }
+  .summary-ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .summary-ai-title { font-size: 12px; font-weight: 600; color: #553c9a; }
+  .loading { display: inline-block; width: 12px; height: 12px; border: 2px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) {
+    .main { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; max-height: 50vh; }
+    .preview-container { height: 50vh; min-height: 400px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>📄 ATS Resume Builder</h1>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" onclick="loadSample()">📋 Sample Data</button>
+      <select class="select" id="templateSelect" onchange="updatePreview()">
+        <option value="classic">Classic</option>
+        <option value="modern">Modern</option>
+        <option value="simple">Simple</option>
+        <option value="professional">Professional</option>
+        <option value="minimalist">Minimalist</option>
+      </select>
+      <button class="btn btn-secondary" onclick="exportTxt()">📄 Export TXT</button>
+      <button class="btn btn-primary" onclick="exportPDF()">📥 Export PDF</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="basic" onclick="switchTab('basic')">Basic Info</div>
+        <div class="nav-tab" data-tab="contact" onclick="switchTab('contact')">Contact</div>
+        <div class="nav-tab" data-tab="work" onclick="switchTab('work')">Work Exp.</div>
+        <div class="nav-tab" data-tab="edu" onclick="switchTab('edu')">Education</div>
+        <div class="nav-tab" data-tab="project" onclick="switchTab('project')">Projects</div>
+        <div class="nav-tab" data-tab="skill" onclick="switchTab('skill')">Skills</div>
+        <div class="nav-tab" data-tab="award" onclick="switchTab('award')">Awards</div>
+        <div class="nav-tab" data-tab="lang" onclick="switchTab('lang')">Languages</div>
+        <div class="nav-tab" data-tab="ai" onclick="switchTab('ai')">✨ AI Optimize</div>
+      </div>
+      
+      <div class="form-section active" id="section-basic">
+        <div class="section-title">Basic Info / 基本信息</div>
+        <div class="form-group">
+          <label>Full Name / 姓名</label>
+          <input type="text" id="name" placeholder="Enter your name / 请输入姓名" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Title / 职位意向</label>
+          <input type="text" id="title" placeholder="e.g. Senior Frontend Engineer / 如：高级前端工程师" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Professional Summary / 个人简介</span>
+            <button class="ai-btn ai-btn-small" onclick="quickGenSummary()">✨ AI Generate</button>
+          </label>
+          <textarea id="summary" placeholder="Briefly describe your core strengths and career goals... / 简要介绍您的核心优势和职业目标..." oninput="updatePreview()"></textarea>
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-contact">
+        <div class="section-title">Contact Info / 联系方式</div>
+        <div class="form-group">
+          <label>Email / 邮箱</label>
+          <input type="email" id="email" placeholder="example@email.com" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Phone / 电话</label>
+          <input type="text" id="phone" placeholder="+1 234-567-8900" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>LinkedIn</label>
+          <input type="text" id="linkedin" placeholder="linkedin.com/in/yourname" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>GitHub</label>
+          <input type="text" id="github" placeholder="github.com/yourname" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Website / 个人网站</label>
+          <input type="text" id="website" placeholder="yourwebsite.com" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Location / 所在城市</label>
+          <input type="text" id="address" placeholder="San Francisco, CA / 北京" oninput="updatePreview()">
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-work">
+        <div class="section-title">
+          <span>Work Experience / 工作经历</span>
+          <button class="add-btn" onclick="addWork()">+ Add</button>
+        </div>
+        <div id="workList"></div>
+      </div>
+      
+      <div class="form-section" id="section-edu">
+        <div class="section-title">
+          <span>Education / 教育背景</span>
+          <button class="add-btn" onclick="addEdu()">+ Add</button>
+        </div>
+        <div id="eduList"></div>
+      </div>
+      
+      <div class="form-section" id="section-project">
+        <div class="section-title">
+          <span>Projects / 项目经历</span>
+          <button class="add-btn" onclick="addProject()">+ Add</button>
+        </div>
+        <div id="projectList"></div>
+      </div>
+      
+      <div class="form-section" id="section-skill">
+        <div class="section-title">
+          <span>Skills / 技能</span>
+          <button class="add-btn" onclick="addSkillCategory()">+ Add Category</button>
+        </div>
+        <div id="skillList"></div>
+      </div>
+      
+      <div class="form-section" id="section-award">
+        <div class="section-title">
+          <span>Awards & Certificates / 奖项证书</span>
+          <button class="add-btn" onclick="addAward()">+ Add</button>
+        </div>
+        <div id="awardList"></div>
+      </div>
+      
+      <div class="form-section" id="section-lang">
+        <div class="section-title">
+          <span>Languages / 语言能力</span>
+          <button class="add-btn" onclick="addLanguage()">+ Add</button>
+        </div>
+        <div id="langList"></div>
+      </div>
+      
+      <div class="form-section" id="section-ai">
+        <div class="section-title">
+          <span>✨ AI Smart Optimization / AI智能优化</span>
+          <span class="ai-tag">Powered by AI</span>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+          <div style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 8px;">
+            🎯 AI Generate Professional Summary / AI生成个人简介
+          </div>
+          <div style="font-size: 12px; color: #718096; margin-bottom: 10px;">
+            Automatically generate a professional summary based on your experience / 根据您的经历自动生成专业的个人简介
+          </div>
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label>Target Position (Optional) / 目标职位（选填）</label>
+            <input type="text" id="targetPosition" placeholder="e.g. Senior Frontend Engineer / 如：高级前端工程师">
+          </div>
+          <button class="ai-btn" onclick="generateAISummary()" id="genSummaryBtn">
+            ✨ One-Click Generate / 一键生成
+          </button>
+          <div id="summaryAIResult"></div>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <div>
+          <div style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 8px;">
+            📊 JD Skill Match Analysis / JD技能匹配分析
+          </div>
+          <div style="font-size: 12px; color: #718096; margin-bottom: 10px;">
+            Paste job description and AI will analyze match rate and provide optimization suggestions / 粘贴岗位描述，AI分析匹配度并给出优化建议
+          </div>
+          <textarea class="jd-input" id="jdText" placeholder="Paste the job description (JD) here... / 请粘贴目标岗位的职位描述（JD）..."></textarea>
+          <button class="analyze-btn" onclick="analyzeJD()" id="analyzeBtn">
+            🔍 Start Analysis / 开始分析
+          </button>
+          <div id="analysisResult"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="preview-container">
+      <div class="preview-header">
+        <span>👁 Live Preview / 实时预览</span>
+        <span id="previewStatus">Ready / 准备就绪</span>
+      </div>
+      <iframe id="previewFrame" class="preview-frame" srcdoc=""></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let resumeData = {
+  name: '',
+  title: '',
+  summary: '',
+  contact: { email: '', phone: '', linkedin: '', github: '', website: '', address: '' },
+  work_experience: [],
+  education: [],
+  projects: [],
+  skills: [],
+  awards: [],
+  languages: []
+};
+
+let currentTab = 'basic';
+let previewTimeout = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`section-${tab}`).classList.add('active');
+}
+
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => toast.className = 'toast', 2500);
+}
+
+function generateId() {
+  return Math.random().toString(36).substr(2, 9);
+}
+
+function collectBasicData() {
+  resumeData.name = document.getElementById('name').value;
+  resumeData.title = document.getElementById('title').value;
+  resumeData.summary = document.getElementById('summary').value;
+}
+
+function collectContactData() {
+  resumeData.contact = {
+    email: document.getElementById('email').value,
+    phone: document.getElementById('phone').value,
+    linkedin: document.getElementById('linkedin').value,
+    github: document.getElementById('github').value,
+    website: document.getElementById('website').value,
+    address: document.getElementById('address').value
+  };
+}
+
+function addWork() {
+  resumeData.work_experience.push({
+    id: generateId(),
+    company: '',
+    position: '',
+    start_date: '',
+    end_date: '',
+    current: false,
+    description: '',
+    achievements: []
+  });
+  renderWorkList();
+  updatePreview();
+}
+
+function removeWork(id) {
+  resumeData.work_experience = resumeData.work_experience.filter(w => w.id !== id);
+  renderWorkList();
+  updatePreview();
+}
+
+function addAchievement(workId) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (work) {
+    work.achievements.push('');
+    renderWorkList();
+  }
+}
+
+function removeAchievement(workId, index) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (work) {
+    work.achievements.splice(index, 1);
+    renderWorkList();
+  }
+}
+
+function updateWorkField(id, field, value) {
+  const work = resumeData.work_experience.find(w => w.id === id);
+  if (work) {
+    work[field] = value;
+    schedulePreview();
+  }
+}
+
+function updateWorkAchievement(workId, index, value) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (work) {
+    work.achievements[index] = value;
+    schedulePreview();
+  }
+}
+
+function renderWorkList() {
+  const list = document.getElementById('workList');
+  if (resumeData.work_experience.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No work experience yet. Click "Add" above to get started / 暂无工作经历，点击上方"添加"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.work_experience.map((w, i) => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <span class="item-card-title">Work Experience ${i + 1} / 工作经历 ${i + 1}</span>
+        <button class="remove-btn" onclick="removeWork('${w.id}')">Remove / 删除</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Company / 公司名称</label>
+          <input type="text" value="${w.company}" oninput="updateWorkField('${w.id}','company',this.value)">
+        </div>
+        <div class="form-group">
+          <label>Position / 职位</label>
+          <input type="text" value="${w.position}" oninput="updateWorkField('${w.id}','position',this.value)">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date / 开始时间</label>
+          <input type="text" placeholder="2022-01" value="${w.start_date}" oninput="updateWorkField('${w.id}','start_date',this.value)">
+        </div>
+        <div class="form-group">
+          <label>End Date / 结束时间</label>
+          <input type="text" placeholder="Present / 至今" value="${w.end_date}" oninput="updateWorkField('${w.id}','end_date',this.value)">
+        </div>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="current_${w.id}" ${w.current ? 'checked' : ''} onchange="updateWorkField('${w.id}','current',this.checked)">
+        <label for="current_${w.id}" style="margin:0;">Current Position / 至今在职</label>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Job Description / 工作描述</span>
+          <div style="display:flex;gap:6px;">
+            <button class="ai-btn ai-btn-small" onclick="aiPolishWorkDesc('${w.id}')" id="polishDesc_${w.id}">✨ Polish / 润色</button>
+            <button class="ai-btn ai-btn-small" style="background:#f0fff4;color:#276749;" onclick="aiAskQuestions('${w.id}')" id="askQ_${w.id}">💡 Guide / 引导</button>
+          </div>
+        </label>
+        <textarea oninput="updateWorkField('${w.id}','description',this.value)" id="workDesc_${w.id}">${w.description}</textarea>
+        <div id="questionBox_${w.id}"></div>
+        <div id="polishDescBox_${w.id}"></div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Achievements / 工作成就</span>
+          <div style="display:flex;gap:6px;">
+            <button class="ai-btn ai-btn-small" onclick="aiPolishAchievements('${w.id}')" id="polishAch_${w.id}">✨ Optimize / 优化</button>
+            <button class="add-btn" onclick="addAchievement('${w.id}')" style="padding:4px 10px;font-size:11px;">+ Add / 添加</button>
+          </div>
+        </label>
+        ${w.achievements.map((a, ai) => `
+          <div class="achievement-item">
+            <input type="text" value="${a}" placeholder="Describe a specific achievement, preferably quantified / 描述一个具体成就，最好量化" oninput="updateWorkAchievement('${w.id}',${ai},this.value)">
+            <button onclick="removeAchievement('${w.id}',${ai})">×</button>
+          </div>
+        `).join('')}
+        <div id="polishAchBox_${w.id}"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addEdu() {
+  resumeData.education.push({
+    id: generateId(),
+    school: '',
+    major: '',
+    degree: '',
+    start_date: '',
+    end_date: '',
+    description: '',
+    gpa: ''
+  });
+  renderEduList();
+  updatePreview();
+}
+
+function removeEdu(id) {
+  resumeData.education = resumeData.education.filter(e => e.id !== id);
+  renderEduList();
+  updatePreview();
+}
+
+function updateEduField(id, field, value) {
+  const edu = resumeData.education.find(e => e.id === id);
+  if (edu) {
+    edu[field] = value;
+    schedulePreview();
+  }
+}
+
+function renderEduList() {
+  const list = document.getElementById('eduList');
+  if (resumeData.education.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No education yet. Click "Add" above to get started / 暂无教育背景，点击上方"添加"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.education.map((e, i) => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <span class="item-card-title">Education ${i + 1} / 教育经历 ${i + 1}</span>
+        <button class="remove-btn" onclick="removeEdu('${e.id}')">Remove / 删除</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>School / 学校名称</label>
+          <input type="text" value="${e.school}" oninput="updateEduField('${e.id}','school',this.value)">
+        </div>
+        <div class="form-group">
+          <label>Major / 专业</label>
+          <input type="text" value="${e.major}" oninput="updateEduField('${e.id}','major',this.value)">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Degree / 学位</label>
+          <input type="text" placeholder="Bachelor / Master / PhD / 本科/硕士/博士" value="${e.degree}" oninput="updateEduField('${e.id}','degree',this.value)">
+        </div>
+        <div class="form-group">
+          <label>GPA</label>
+          <input type="text" placeholder="3.8/4.0" value="${e.gpa}" oninput="updateEduField('${e.id}','gpa',this.value)">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date / 开始时间</label>
+          <input type="text" placeholder="2019-09" value="${e.start_date}" oninput="updateEduField('${e.id}','start_date',this.value)">
+        </div>
+        <div class="form-group">
+          <label>End Date / 结束时间</label>
+          <input type="text" placeholder="2023-06" value="${e.end_date}" oninput="updateEduField('${e.id}','end_date',this.value)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description (Optional) / 描述（选填）</label>
+        <textarea oninput="updateEduField('${e.id}','description',this.value)">${e.description}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addProject() {
+  resumeData.projects.push({
+    id: generateId(),
+    name: '',
+    role: '',
+    start_date: '',
+    end_date: '',
+    description: '',
+    achievements: [],
+    technologies: [],
+    link: ''
+  });
+  renderProjectList();
+  updatePreview();
+}
+
+function removeProject(id) {
+  resumeData.projects = resumeData.projects.filter(p => p.id !== id);
+  renderProjectList();
+  updatePreview();
+}
+
+function updateProjectField(id, field, value) {
+  const p = resumeData.projects.find(p => p.id === id);
+  if (p) {
+    p[field] = value;
+    schedulePreview();
+  }
+}
+
+function addProjectAchievement(projId) {
+  const p = resumeData.projects.find(p => p.id === projId);
+  if (p) {
+    p.achievements.push('');
+    renderProjectList();
+  }
+}
+
+function removeProjectAchievement(projId, index) {
+  const p = resumeData.projects.find(p => p.id === projId);
+  if (p) {
+    p.achievements.splice(index, 1);
+    renderProjectList();
+  }
+}
+
+function updateProjectAchievement(projId, index, value) {
+  const p = resumeData.projects.find(p => p.id === projId);
+  if (p) {
+    p.achievements[index] = value;
+    schedulePreview();
+  }
+}
+
+function updateProjectTech(projId, value) {
+  const p = resumeData.projects.find(p => p.id === projId);
+  if (p) {
+    p.technologies = value.split(',').map(s => s.trim()).filter(s => s);
+    schedulePreview();
+  }
+}
+
+function renderProjectList() {
+  const list = document.getElementById('projectList');
+  if (resumeData.projects.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No projects yet. Click "Add" above to get started / 暂无项目经历，点击上方"添加"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.projects.map((p, i) => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <span class="item-card-title">Project ${i + 1} / 项目 ${i + 1}</span>
+        <button class="remove-btn" onclick="removeProject('${p.id}')">Remove / 删除</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Project Name / 项目名称</label>
+          <input type="text" value="${p.name}" oninput="updateProjectField('${p.id}','name',this.value)">
+        </div>
+        <div class="form-group">
+          <label>Role / 担任角色</label>
+          <input type="text" value="${p.role}" oninput="updateProjectField('${p.id}','role',this.value)">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date / 开始时间</label>
+          <input type="text" placeholder="2023-01" value="${p.start_date}" oninput="updateProjectField('${p.id}','start_date',this.value)">
+        </div>
+        <div class="form-group">
+          <label>End Date / 结束时间</label>
+          <input type="text" placeholder="2023-06" value="${p.end_date}" oninput="updateProjectField('${p.id}','end_date',this.value)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Project Description / 项目描述</span>
+          <button class="ai-btn ai-btn-small" onclick="aiPolishProjectDesc('${p.id}')" id="polishProjDesc_${p.id}">✨ Polish / 润色</button>
+        </label>
+        <textarea oninput="updateProjectField('${p.id}','description',this.value)" id="projDesc_${p.id}">${p.description}</textarea>
+        <div id="polishProjDescBox_${p.id}"></div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Achievements / 项目成果</span>
+          <div style="display:flex;gap:6px;">
+            <button class="ai-btn ai-btn-small" onclick="aiPolishProjectAch('${p.id}')" id="polishProjAch_${p.id}">✨ Optimize / 优化</button>
+            <button class="add-btn" onclick="addProjectAchievement('${p.id}')" style="padding:4px 10px;font-size:11px;">+ Add / 添加</button>
+          </div>
+        </label>
+        ${p.achievements.map((a, ai) => `
+          <div class="achievement-item">
+            <input type="text" value="${a}" placeholder="Describe project outcomes, preferably quantified / 描述项目成果，最好量化" oninput="updateProjectAchievement('${p.id}',${ai},this.value)">
+            <button onclick="removeProjectAchievement('${p.id}',${ai})">×</button>
+          </div>
+        `).join('')}
+        <div id="polishProjAchBox_${p.id}"></div>
+      </div>
+      <div class="form-group">
+        <label>Tech Stack (comma separated) / 技术栈（逗号分隔）</label>
+        <input type="text" placeholder="React, TypeScript, Node.js" value="${p.technologies.join(', ')}" oninput="updateProjectTech('${p.id}',this.value)">
+      </div>
+      <div class="form-group">
+        <label>Project Link (Optional) / 项目链接（选填）</label>
+        <input type="text" placeholder="https://github.com/..." value="${p.link}" oninput="updateProjectField('${p.id}','link',this.value)">
+      </div>
+    </div>
+  `).join('');
+}
+
+function addSkillCategory() {
+  resumeData.skills.push({ category: '', items: [] });
+  renderSkillList();
+  updatePreview();
+}
+
+function removeSkillCategory(index) {
+  resumeData.skills.splice(index, 1);
+  renderSkillList();
+  updatePreview();
+}
+
+function updateSkillCategory(index, field, value) {
+  if (field === 'category') {
+    resumeData.skills[index].category = value;
+  } else if (field === 'items') {
+    resumeData.skills[index].items = value.split(',').map(s => s.trim()).filter(s => s);
+  }
+  schedulePreview();
+}
+
+function renderSkillList() {
+  const list = document.getElementById('skillList');
+  if (resumeData.skills.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No skills yet. Click "Add Category" above to get started / 暂无技能分类，点击上方"添加分类"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.skills.map((s, i) => `
+    <div class="skill-group">
+      <div class="skill-group-header">
+        <input type="text" placeholder="Category name, e.g. Frontend / 分类名称，如：前端框架" value="${s.category}" oninput="updateSkillCategory(${i},'category',this.value)" style="flex:1;padding:6px 10px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;">
+        <button class="remove-btn" onclick="removeSkillCategory(${i})" style="margin-left:8px;">Remove / 删除</button>
+      </div>
+      <input type="text" placeholder="Skills, comma separated, e.g. React, Vue, Angular / 技能列表，逗号分隔" value="${s.items.join(', ')}" oninput="updateSkillCategory(${i},'items',this.value)" style="width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:4px;font-size:13px;">
+    </div>
+  `).join('');
+}
+
+function addAward() {
+  resumeData.awards.push({
+    id: generateId(),
+    name: '',
+    issuer: '',
+    date: '',
+    description: ''
+  });
+  renderAwardList();
+  updatePreview();
+}
+
+function removeAward(id) {
+  resumeData.awards = resumeData.awards.filter(a => a.id !== id);
+  renderAwardList();
+  updatePreview();
+}
+
+function updateAwardField(id, field, value) {
+  const a = resumeData.awards.find(a => a.id === id);
+  if (a) {
+    a[field] = value;
+    schedulePreview();
+  }
+}
+
+function renderAwardList() {
+  const list = document.getElementById('awardList');
+  if (resumeData.awards.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No awards yet. Click "Add" above to get started / 暂无奖项证书，点击上方"添加"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.awards.map((a, i) => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <span class="item-card-title">Award ${i + 1} / 奖项 ${i + 1}</span>
+        <button class="remove-btn" onclick="removeAward('${a.id}')">Remove / 删除</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Award Name / 奖项名称</label>
+          <input type="text" value="${a.name}" oninput="updateAwardField('${a.id}','name',this.value)">
+        </div>
+        <div class="form-group">
+          <label>Issuer / 颁发机构</label>
+          <input type="text" value="${a.issuer}" oninput="updateAwardField('${a.id}','issuer',this.value)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Date / 获奖时间</label>
+        <input type="text" placeholder="2023-12" value="${a.date}" oninput="updateAwardField('${a.id}','date',this.value)">
+      </div>
+      <div class="form-group">
+        <label>Description (Optional) / 描述（选填）</label>
+        <textarea oninput="updateAwardField('${a.id}','description',this.value)">${a.description}</textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addLanguage() {
+  resumeData.languages.push({ name: '', level: '' });
+  renderLangList();
+  updatePreview();
+}
+
+function removeLanguage(index) {
+  resumeData.languages.splice(index, 1);
+  renderLangList();
+  updatePreview();
+}
+
+function updateLanguage(index, field, value) {
+  resumeData.languages[index][field] = value;
+  schedulePreview();
+}
+
+function renderLangList() {
+  const list = document.getElementById('langList');
+  if (resumeData.languages.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No languages yet. Click "Add" above to get started / 暂无语言能力，点击上方"添加"按钮开始</p></div>';
+    return;
+  }
+  list.innerHTML = resumeData.languages.map((l, i) => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <span class="item-card-title">Language ${i + 1} / 语言 ${i + 1}</span>
+        <button class="remove-btn" onclick="removeLanguage(${i})">Remove / 删除</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Language / 语言名称</label>
+          <input type="text" placeholder="English / Chinese / 英语/中文" value="${l.name}" oninput="updateLanguage(${i},'name',this.value)">
+        </div>
+        <div class="form-group">
+          <label>Proficiency / 熟练程度</label>
+          <input type="text" placeholder="Native / Fluent / Proficient / 母语/流利/熟练" value="${l.level}" oninput="updateLanguage(${i},'level',this.value)">
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function collectAllData() {
+  collectBasicData();
+  collectContactData();
+}
+
+function schedulePreview() {
+  if (previewTimeout) clearTimeout(previewTimeout);
+  previewTimeout = setTimeout(() => updatePreview(), 300);
+}
+
+function updatePreview() {
+  collectAllData();
+  const template = document.getElementById('templateSelect').value;
+  const html = generateResumeHTML(resumeData, template);
+  document.getElementById('previewFrame').srcdoc = html;
+  document.getElementById('previewStatus').textContent = 'Updated / 已更新';
+  setTimeout(() => {
+    document.getElementById('previewStatus').textContent = 'Ready / 准备就绪';
+  }, 1000);
+}
+
+function generateResumeHTML(data, template) {
+  const templates = {
+    classic: renderClassic,
+    modern: renderModern,
+    simple: renderSimple,
+    professional: renderProfessional,
+    minimalist: renderMinimalist
+  };
+  const renderFn = templates[template] || templates.classic;
+  return renderFn(data);
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function renderContact(contact) {
+  const items = [];
+  if (contact.email) items.push(`<span class="contact-item">📧 ${escapeHtml(contact.email)}</span>`);
+  if (contact.phone) items.push(`<span class="contact-item">📱 ${escapeHtml(contact.phone)}</span>`);
+  if (contact.linkedin) items.push(`<span class="contact-item">💼 ${escapeHtml(contact.linkedin)}</span>`);
+  if (contact.github) items.push(`<span class="contact-item">💻 ${escapeHtml(contact.github)}</span>`);
+  if (contact.website) items.push(`<span class="contact-item">🌐 ${escapeHtml(contact.website)}</span>`);
+  if (contact.address) items.push(`<span class="contact-item">📍 ${escapeHtml(contact.address)}</span>`);
+  return items.join(' | ');
+}
+
+function renderSkills(skills) {
+  if (!skills || skills.length === 0) return '';
+  return skills.map(s => `
+    <div class="skill-category">
+      <strong>${escapeHtml(s.category)}:</strong> ${s.items.map(i => escapeHtml(i)).join(', ')}
+    </div>
+  `).join('');
+}
+
+function renderWorkExperience(work) {
+  if (!work || work.length === 0) return '';
+  return work.map(w => {
+    const endDate = w.current ? 'Present / 至今' : w.end_date;
+    const achHtml = w.achievements && w.achievements.length > 0
+      ? `<ul>${w.achievements.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>`
+      : '';
+    const descHtml = w.description ? `<p>${escapeHtml(w.description)}</p>` : '';
+    return `
+      <div class="work-item">
+        <div class="work-header">
+          <h3>${escapeHtml(w.position)}</h3>
+          <span class="date">${escapeHtml(w.start_date)} - ${escapeHtml(endDate)}</span>
+        </div>
+        <div class="company">${escapeHtml(w.company)}</div>
+        ${descHtml}
+        ${achHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEducation(edu) {
+  if (!edu || edu.length === 0) return '';
+  return edu.map(e => {
+    const gpa = e.gpa ? ` | GPA: ${escapeHtml(e.gpa)}` : '';
+    const descHtml = e.description ? `<p>${escapeHtml(e.description)}</p>` : '';
+    return `
+      <div class="edu-item">
+        <div class="edu-header">
+          <h3>${escapeHtml(e.school)}</h3>
+          <span class="date">${escapeHtml(e.start_date)} - ${escapeHtml(e.end_date)}</span>
+        </div>
+        <div class="degree">${escapeHtml(e.degree)} - ${escapeHtml(e.major)}${gpa}</div>
+        ${descHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderProjects(projects) {
+  if (!projects || projects.length === 0) return '';
+  return projects.map(p => {
+    const techHtml = p.technologies && p.technologies.length > 0
+      ? `<div class="technologies">技术栈: ${p.technologies.map(t => escapeHtml(t)).join(', ')}</div>`
+      : '';
+    const achHtml = p.achievements && p.achievements.length > 0
+      ? `<ul>${p.achievements.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>`
+      : '';
+    const linkHtml = p.link ? `<a href="${escapeHtml(p.link)}" class="project-link">${escapeHtml(p.link)}</a>` : '';
+    const descHtml = p.description ? `<p>${escapeHtml(p.description)}</p>` : '';
+    return `
+      <div class="project-item">
+        <div class="project-header">
+          <h3>${escapeHtml(p.name)}</h3>
+          <span class="date">${escapeHtml(p.start_date)} - ${escapeHtml(p.end_date)}</span>
+        </div>
+        <div class="role">${escapeHtml(p.role)} ${linkHtml}</div>
+        ${descHtml}
+        ${achHtml}
+        ${techHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAwards(awards) {
+  if (!awards || awards.length === 0) return '';
+  return awards.map(a => {
+    const descHtml = a.description ? `<p>${escapeHtml(a.description)}</p>` : '';
+    return `
+      <div class="award-item">
+        <div class="award-header">
+          <strong>${escapeHtml(a.name)}</strong> - ${escapeHtml(a.issuer)}
+          <span class="date">${escapeHtml(a.date)}</span>
+        </div>
+        ${descHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLanguages(languages) {
+  if (!languages || languages.length === 0) return '';
+  return `<p>${languages.map(l => `${escapeHtml(l.name)} (${escapeHtml(l.level)})`).join(', ')}</p>`;
+}
+
+function renderClassic(data) {
+  const contactHtml = renderContact(data.contact);
+  const summaryHtml = data.summary ? `<p>${escapeHtml(data.summary)}</p>` : '';
+  const workHtml = renderWorkExperience(data.work_experience);
+  const eduHtml = renderEducation(data.education);
+  const projHtml = renderProjects(data.projects);
+  const skillsHtml = renderSkills(data.skills);
+  const awardsHtml = renderAwards(data.awards);
+  const langHtml = renderLanguages(data.languages);
+
+  const workSection = workHtml ? `<section><h2>Work Experience / 工作经历</h2>${workHtml}</section>` : '';
+  const eduSection = eduHtml ? `<section><h2>Education / 教育背景</h2>${eduHtml}</section>` : '';
+  const projSection = projHtml ? `<section><h2>Projects / 项目经历</h2>${projHtml}</section>` : '';
+  const skillsSection = skillsHtml ? `<section><h2>Skills / 技能</h2>${skillsHtml}</section>` : '';
+  const awardsSection = awardsHtml ? `<section><h2>Awards / 奖项证书</h2>${awardsHtml}</section>` : '';
+  const langSection = langHtml ? `<section><h2>Languages / 语言能力</h2>${langHtml}</section>` : '';
+  const summarySection = summaryHtml ? `<section class="summary"><h2>Summary / 个人简介</h2>${summaryHtml}</section>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(data.name)} - Resume</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Times New Roman', 'SimSun', serif; font-size: 12pt; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 40px 50px; }
+  .header { text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #333; }
+  .header h1 { font-size: 28pt; margin-bottom: 8px; color: #222; }
+  .header .title { font-size: 14pt; color: #555; margin-bottom: 10px; }
+  .contact-info { font-size: 10pt; color: #666; }
+  .contact-item { margin: 0 8px; }
+  section { margin-bottom: 20px; }
+  h2 { font-size: 14pt; color: #222; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid #ccc; text-transform: uppercase; letter-spacing: 1px; }
+  h3 { font-size: 12pt; color: #333; }
+  .work-item, .edu-item, .project-item { margin-bottom: 15px; }
+  .work-header, .edu-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .company, .degree, .role { color: #555; font-style: italic; margin-bottom: 5px; }
+  .date { font-size: 10pt; color: #777; }
+  ul { margin-left: 20px; margin-top: 5px; }
+  li { margin-bottom: 3px; }
+  .skill-category { margin-bottom: 5px; }
+  .award-item { margin-bottom: 8px; }
+  .award-header { display: flex; justify-content: space-between; }
+  .summary p { text-align: justify; }
+</style></head><body>
+  <header class="header">
+    <h1>${escapeHtml(data.name)}</h1>
+    <div class="title">${escapeHtml(data.title)}</div>
+    <div class="contact-info">${contactHtml}</div>
+  </header>
+  ${summarySection}
+  ${workSection}
+  ${projSection}
+  ${eduSection}
+  ${skillsSection}
+  ${awardsSection}
+  ${langSection}
+</body></html>`;
+}
+
+function renderModern(data) {
+  const contactHtml = renderContact(data.contact);
+  const summaryHtml = data.summary ? `<p>${escapeHtml(data.summary)}</p>` : '';
+  const workHtml = renderWorkExperience(data.work_experience);
+  const eduHtml = renderEducation(data.education);
+  const projHtml = renderProjects(data.projects);
+  const skillsHtml = renderSkills(data.skills);
+  const awardsHtml = renderAwards(data.awards);
+  const langHtml = renderLanguages(data.languages);
+
+  const workSection = workHtml ? `<section><h2>Work Experience / 工作经历</h2>${workHtml}</section>` : '';
+  const eduSection = eduHtml ? `<section><h2>Education / 教育背景</h2>${eduHtml}</section>` : '';
+  const projSection = projHtml ? `<section><h2>Projects / 项目经历</h2>${projHtml}</section>` : '';
+  const skillsSection = skillsHtml ? `<section><h2>Skills / 技能</h2>${skillsHtml}</section>` : '';
+  const awardsSection = awardsHtml ? `<section><h2>Awards / 奖项证书</h2>${awardsHtml}</section>` : '';
+  const langSection = langHtml ? `<section><h2>Languages / 语言能力</h2>${langHtml}</section>` : '';
+  const summarySection = summaryHtml ? `<section class="summary">${summaryHtml}</section>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(data.name)} - Resume</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 12pt; line-height: 1.6; color: #2d3748; max-width: 850px; margin: 0 auto; }
+  .container { display: flex; flex-direction: column; }
+  .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 50px; }
+  .header h1 { font-size: 32px; margin-bottom: 5px; }
+  .header .title { font-size: 16px; opacity: 0.9; margin-bottom: 15px; }
+  .contact-info { font-size: 12px; opacity: 0.95; }
+  .contact-item { display: inline-block; margin-right: 20px; margin-bottom: 5px; }
+  .content { padding: 30px 50px; }
+  section { margin-bottom: 25px; }
+  h2 { font-size: 18px; color: #4a5568; margin-bottom: 12px; padding-left: 12px; border-left: 4px solid #667eea; }
+  h3 { font-size: 15px; color: #2d3748; }
+  .work-item, .edu-item, .project-item { margin-bottom: 18px; padding-left: 15px; border-left: 2px solid #e2e8f0; }
+  .work-header, .edu-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .company, .degree, .role { color: #667eea; font-weight: 500; margin-bottom: 6px; }
+  .date { font-size: 11px; color: #a0aec0; background: #f7fafc; padding: 2px 8px; border-radius: 4px; }
+  ul { margin-left: 20px; margin-top: 8px; }
+  li { margin-bottom: 4px; }
+  .skill-category { margin-bottom: 8px; background: #f7fafc; padding: 8px 12px; border-radius: 6px; }
+  .skill-category strong { color: #667eea; }
+  .award-item { margin-bottom: 10px; padding: 8px 12px; background: #f7fafc; border-radius: 6px; }
+  .award-header { display: flex; justify-content: space-between; }
+  .summary p { text-align: justify; background: #f7fafc; padding: 15px; border-radius: 8px; }
+  .technologies { font-size: 11px; color: #718096; margin-top: 6px; }
+  .project-link { color: #667eea; text-decoration: none; }
+</style></head><body>
+  <div class="container">
+    <header class="header">
+      <h1>${escapeHtml(data.name)}</h1>
+      <div class="title">${escapeHtml(data.title)}</div>
+      <div class="contact-info">${contactHtml}</div>
+    </header>
+    <div class="content">
+      ${summarySection}
+      ${workSection}
+      ${projSection}
+      ${eduSection}
+      ${skillsSection}
+      ${awardsSection}
+      ${langSection}
+    </div>
+  </div>
+</body></html>`;
+}
+
+function renderSimple(data) {
+  const contactHtml = renderContact(data.contact);
+  const summaryHtml = data.summary ? `<p>${escapeHtml(data.summary)}</p>` : '';
+  const workHtml = renderWorkExperience(data.work_experience);
+  const eduHtml = renderEducation(data.education);
+  const projHtml = renderProjects(data.projects);
+  const skillsHtml = renderSkills(data.skills);
+  const awardsHtml = renderAwards(data.awards);
+  const langHtml = renderLanguages(data.languages);
+
+  const workSection = workHtml ? `<section><h2>Work Experience / 工作经历</h2>${workHtml}</section>` : '';
+  const eduSection = eduHtml ? `<section><h2>Education / 教育背景</h2>${eduHtml}</section>` : '';
+  const projSection = projHtml ? `<section><h2>Projects / 项目经历</h2>${projHtml}</section>` : '';
+  const skillsSection = skillsHtml ? `<section><h2>Skills / 技能</h2>${skillsHtml}</section>` : '';
+  const awardsSection = awardsHtml ? `<section><h2>Awards / 奖项证书</h2>${awardsHtml}</section>` : '';
+  const langSection = langHtml ? `<section><h2>Languages / 语言能力</h2>${langHtml}</section>` : '';
+  const summarySection = summaryHtml ? `<section class="summary"><h2>Summary / 个人简介</h2>${summaryHtml}</section>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(data.name)} - Resume</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, 'Microsoft YaHei', sans-serif; font-size: 12pt; line-height: 1.5; color: #000; max-width: 750px; margin: 0 auto; padding: 30px 40px; }
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 24pt; margin-bottom: 5px; }
+  .header .title { font-size: 12pt; color: #555; margin-bottom: 10px; }
+  .contact-info { font-size: 10pt; color: #555; }
+  .contact-item { margin-right: 15px; }
+  section { margin-bottom: 18px; }
+  h2 { font-size: 13pt; margin-bottom: 8px; }
+  h3 { font-size: 12pt; }
+  .work-item, .edu-item, .project-item { margin-bottom: 12px; }
+  .work-header, .edu-header, .project-header { display: flex; justify-content: space-between; }
+  .company, .degree, .role { color: #555; margin-bottom: 4px; }
+  .date { font-size: 10pt; color: #777; }
+  ul { margin-left: 20px; margin-top: 4px; }
+  li { margin-bottom: 2px; }
+  .skill-category { margin-bottom: 5px; }
+  .award-item { margin-bottom: 6px; }
+  .award-header { display: flex; justify-content: space-between; }
+</style></head><body>
+  <header class="header">
+    <h1>${escapeHtml(data.name)}</h1>
+    <div class="title">${escapeHtml(data.title)}</div>
+    <div class="contact-info">${contactHtml}</div>
+  </header>
+  ${summarySection}
+  ${workSection}
+  ${projSection}
+  ${eduSection}
+  ${skillsSection}
+  ${awardsSection}
+  ${langSection}
+</body></html>`;
+}
+
+function renderProfessional(data) {
+  const contactHtml = renderContact(data.contact);
+  const summaryHtml = data.summary ? `<p>${escapeHtml(data.summary)}</p>` : '';
+  const workHtml = renderWorkExperience(data.work_experience);
+  const eduHtml = renderEducation(data.education);
+  const projHtml = renderProjects(data.projects);
+  const skillsHtml = renderSkills(data.skills);
+  const awardsHtml = renderAwards(data.awards);
+  const langHtml = renderLanguages(data.languages);
+
+  const workSection = workHtml ? `<section><h2>Work Experience / 工作经历</h2>${workHtml}</section>` : '';
+  const eduSection = eduHtml ? `<section><h2>Education / 教育背景</h2>${eduHtml}</section>` : '';
+  const projSection = projHtml ? `<section><h2>Projects / 项目经历</h2>${projHtml}</section>` : '';
+  const skillsSection = skillsHtml ? `<section><h2>Skills / 专业技能</h2>${skillsHtml}</section>` : '';
+  const awardsSection = awardsHtml ? `<section><h2>Awards / 荣誉奖项</h2>${awardsHtml}</section>` : '';
+  const langSection = langHtml ? `<section><h2>Languages / 语言能力</h2>${langHtml}</section>` : '';
+  const summarySection = summaryHtml ? `<section class="summary"><h2>Summary / 职业概述</h2>${summaryHtml}</section>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(data.name)} - Resume</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', 'SimSun', serif; font-size: 11pt; line-height: 1.7; color: #1a1a1a; max-width: 820px; margin: 0 auto; padding: 50px 60px; }
+  .header { text-align: center; margin-bottom: 30px; }
+  .header h1 { font-size: 26pt; letter-spacing: 2px; margin-bottom: 8px; }
+  .header .title { font-size: 13pt; color: #444; margin-bottom: 12px; font-style: italic; }
+  .contact-info { font-size: 10pt; color: #555; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 10px 0; }
+  .contact-item { margin: 0 10px; }
+  section { margin-bottom: 22px; }
+  h2 { font-size: 12pt; color: #1a1a1a; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid #999; padding-bottom: 4px; }
+  h3 { font-size: 11.5pt; color: #1a1a1a; }
+  .work-item, .edu-item, .project-item { margin-bottom: 16px; }
+  .work-header, .edu-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .company, .degree, .role { color: #333; font-weight: bold; margin-bottom: 5px; }
+  .date { font-size: 10pt; color: #666; font-style: italic; }
+  ul { margin-left: 22px; margin-top: 6px; }
+  li { margin-bottom: 3px; }
+  .skill-category { margin-bottom: 6px; }
+  .award-item { margin-bottom: 10px; }
+  .award-header { display: flex; justify-content: space-between; }
+  .summary p { text-align: justify; text-indent: 2em; }
+</style></head><body>
+  <header class="header">
+    <h1>${escapeHtml(data.name)}</h1>
+    <div class="title">${escapeHtml(data.title)}</div>
+    <div class="contact-info">${contactHtml}</div>
+  </header>
+  ${summarySection}
+  ${workSection}
+  ${projSection}
+  ${eduSection}
+  ${skillsSection}
+  ${awardsSection}
+  ${langSection}
+</body></html>`;
+}
+
+function renderMinimalist(data) {
+  const contactHtml = renderContact(data.contact).replace(/\|/g, '<br>');
+  const summaryHtml = data.summary ? `<p>${escapeHtml(data.summary)}</p>` : '';
+  const workHtml = renderWorkExperience(data.work_experience);
+  const eduHtml = renderEducation(data.education);
+  const projHtml = renderProjects(data.projects);
+  const skillsHtml = renderSkills(data.skills);
+  const awardsHtml = renderAwards(data.awards);
+  const langHtml = renderLanguages(data.languages);
+
+  const workSection = workHtml ? `<section><h2>Experience</h2>${workHtml}</section>` : '';
+  const eduSection = eduHtml ? `<section><h2>Education</h2>${eduHtml}</section>` : '';
+  const projSection = projHtml ? `<section><h2>Projects</h2>${projHtml}</section>` : '';
+  const skillsSection = skillsHtml ? `<section><h2>Skills</h2>${skillsHtml}</section>` : '';
+  const awardsSection = awardsHtml ? `<section><h2>Awards</h2>${awardsHtml}</section>` : '';
+  const langSection = langHtml ? `<section><h2>Languages</h2>${langHtml}</section>` : '';
+  const summarySection = summaryHtml ? `<section class="summary">${summaryHtml}</section>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>${escapeHtml(data.name)} - Resume</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif; font-size: 11pt; line-height: 1.6; color: #111; max-width: 700px; margin: 0 auto; padding: 60px 40px; }
+  .header { margin-bottom: 40px; }
+  .header h1 { font-size: 30pt; font-weight: 300; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .header .title { font-size: 13pt; color: #666; font-weight: 300; margin-bottom: 15px; }
+  .contact-info { font-size: 10pt; color: #888; }
+  .contact-item { display: block; margin-bottom: 3px; }
+  section { margin-bottom: 30px; }
+  h2 { font-size: 10pt; color: #999; margin-bottom: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 2px; }
+  h3 { font-size: 12pt; font-weight: 600; }
+  .work-item, .edu-item, .project-item { margin-bottom: 20px; }
+  .work-header, .edu-header, .project-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .company, .degree, .role { color: #555; font-size: 11pt; margin-bottom: 6px; }
+  .date { font-size: 10pt; color: #aaa; }
+  ul { margin-left: 18px; margin-top: 8px; }
+  li { margin-bottom: 4px; color: #333; }
+  .skill-category { margin-bottom: 8px; color: #444; }
+  .skill-category strong { font-weight: 600; }
+  .award-item { margin-bottom: 10px; }
+  .award-header { display: flex; justify-content: space-between; }
+  .summary p { color: #333; }
+</style></head><body>
+  <header class="header">
+    <h1>${escapeHtml(data.name)}</h1>
+    <div class="title">${escapeHtml(data.title)}</div>
+    <div class="contact-info">${contactHtml}</div>
+  </header>
+  ${summarySection}
+  ${workSection}
+  ${projSection}
+  ${eduSection}
+  ${skillsSection}
+  ${awardsSection}
+  ${langSection}
+</body></html>`;
+}
+
+async function loadSample() {
+  try {
+    const res = await fetch('/api/sample');
+    const json = await res.json();
+    if (json.code === 0) {
+      resumeData = json.data;
+      fillFormFromData();
+      updatePreview();
+      showToast('Sample data loaded / 示例数据已加载');
+    }
+  } catch (e) {
+    const sample = {
+      name: 'Alex Zhang / 张明',
+      title: 'Senior Frontend Engineer / 高级前端工程师',
+      summary: 'Over 5 years of experience in frontend development, specializing in React, Vue, and modern frontend frameworks. Proven track record of building large-scale SPA applications from scratch. Passionate about technology, skilled at solving complex problems, with excellent teamwork abilities.',
+      contact: {
+        email: 'alex@example.com',
+        phone: '+1 234-567-8900',
+        linkedin: 'linkedin.com/in/alexzhang',
+        github: 'github.com/alexzhang',
+        website: 'alexzhang.dev',
+        address: 'San Francisco, CA / 北京'
+      },
+      work_experience: [
+        {
+          id: 'w1',
+          company: 'TechCorp Inc. / 科技公司',
+          position: 'Senior Frontend Engineer / 高级前端工程师',
+          start_date: '2022-03',
+          end_date: '',
+          current: true,
+          description: 'Leading frontend architecture design and development for core products / 负责公司核心产品的前端架构设计与开发',
+          achievements: [
+            'Led the redesign of main website, achieving 60% faster page load / 主导重构公司主站，页面加载速度提升60%',
+            'Built frontend monitoring system, improving issue detection by 80% / 搭建前端监控系统，线上问题发现效率提升80%',
+            'Led a team of 5 to deliver multiple key projects / 带领5人团队完成多个重点项目交付'
+          ]
+        }
+      ],
+      education: [
+        {
+          id: 'e1',
+          school: 'Peking University / 北京大学',
+          major: 'Computer Science / 计算机科学',
+          degree: 'Bachelor / 本科',
+          start_date: '2015-09',
+          end_date: '2019-06',
+          description: '',
+          gpa: '3.8/4.0'
+        }
+      ],
+      projects: [
+        {
+          id: 'p1',
+          name: 'Enterprise Admin System / 企业中后台管理系统',
+          role: 'Frontend Lead / 前端负责人',
+          start_date: '2023-01',
+          end_date: '2023-06',
+          description: 'A one-stop management platform for enterprise customers / 为企业客户定制的一站式管理平台',
+          achievements: ['Built project architecture with React18 + TypeScript / 基于React18 + TypeScript搭建项目架构', 'Encapsulated core modules like permission routing, dynamic forms / 封装权限路由、动态表单等核心模块'],
+          technologies: ['React', 'TypeScript', 'Ant Design'],
+          link: ''
+        }
+      ],
+      skills: [
+        { category: 'Frontend Frameworks / 前端框架', items: ['React', 'Vue', 'Next.js'] },
+        { category: 'Programming Languages / 编程语言', items: ['JavaScript', 'TypeScript', 'Python'] }
+      ],
+      awards: [],
+      languages: [
+        { name: 'English / 英语', level: 'Native / 母语' },
+        { name: 'Chinese / 中文', level: 'Fluent / 流利' }
+      ]
+    };
+    resumeData = sample;
+    fillFormFromData();
+    updatePreview();
+    showToast('Sample data loaded / 示例数据已加载');
+  }
+}
+
+function fillFormFromData() {
+  document.getElementById('name').value = resumeData.name || '';
+  document.getElementById('title').value = resumeData.title || '';
+  document.getElementById('summary').value = resumeData.summary || '';
+  
+  const c = resumeData.contact || {};
+  document.getElementById('email').value = c.email || '';
+  document.getElementById('phone').value = c.phone || '';
+  document.getElementById('linkedin').value = c.linkedin || '';
+  document.getElementById('github').value = c.github || '';
+  document.getElementById('website').value = c.website || '';
+  document.getElementById('address').value = c.address || '';
+  
+  renderWorkList();
+  renderEduList();
+  renderProjectList();
+  renderSkillList();
+  renderAwardList();
+  renderLangList();
+}
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportTxt() {
+  collectAllData();
+  const d = resumeData;
+  let lines = [];
+  lines.push(d.name);
+  if (d.title) lines.push(d.title);
+  lines.push('='.repeat(50));
+  const c = d.contact;
+  if (c.email) lines.push(`Email: ${c.email}`);
+  if (c.phone) lines.push(`Phone: ${c.phone}`);
+  if (c.linkedin) lines.push(`LinkedIn: ${c.linkedin}`);
+  if (c.github) lines.push(`GitHub: ${c.github}`);
+  if (c.website) lines.push(`Website: ${c.website}`);
+  if (c.address) lines.push(`Location: ${c.address}`);
+  lines.push('');
+  if (d.summary) { lines.push('Summary / 个人简介'); lines.push('-'.repeat(30)); lines.push(d.summary); lines.push(''); }
+  
+  if (d.work_experience && d.work_experience.length > 0) {
+    lines.push('Work Experience / 工作经历'); lines.push('-'.repeat(30));
+    d.work_experience.forEach(w => {
+      const end = w.current ? 'Present / 至今' : w.end_date;
+      lines.push(`${w.position} | ${w.company}`);
+      lines.push(`${w.start_date} - ${end}`);
+      if (w.description) lines.push(w.description);
+      if (w.achievements) w.achievements.forEach(a => lines.push(`  - ${a}`));
+      lines.push('');
+    });
+  }
+  if (d.projects && d.projects.length > 0) {
+    lines.push('Projects / 项目经历'); lines.push('-'.repeat(30));
+    d.projects.forEach(p => {
+      lines.push(`${p.name} | ${p.role}`);
+      lines.push(`${p.start_date} - ${p.end_date}`);
+      if (p.description) lines.push(p.description);
+      if (p.achievements) p.achievements.forEach(a => lines.push(`  - ${a}`));
+      if (p.technologies && p.technologies.length > 0) lines.push(`Tech Stack: ${p.technologies.join(', ')}`);
+      if (p.link) lines.push(`Link: ${p.link}`);
+      lines.push('');
+    });
+  }
+  if (d.education && d.education.length > 0) {
+    lines.push('Education / 教育背景'); lines.push('-'.repeat(30));
+    d.education.forEach(e => {
+      const gpa = e.gpa ? ` | GPA: ${e.gpa}` : '';
+      lines.push(e.school);
+      lines.push(`${e.degree} - ${e.major}${gpa}`);
+      lines.push(`${e.start_date} - ${e.end_date}`);
+      if (e.description) lines.push(e.description);
+      lines.push('');
+    });
+  }
+  if (d.skills && d.skills.length > 0) {
+    lines.push('Skills / 技能'); lines.push('-'.repeat(30));
+    d.skills.forEach(s => lines.push(`${s.category}: ${s.items.join(', ')}`));
+    lines.push('');
+  }
+  if (d.awards && d.awards.length > 0) {
+    lines.push('Awards / 奖项证书'); lines.push('-'.repeat(30));
+    d.awards.forEach(a => {
+      lines.push(`${a.name} | ${a.issuer} | ${a.date}`);
+      if (a.description) lines.push(a.description);
+    });
+    lines.push('');
+  }
+  if (d.languages && d.languages.length > 0) {
+    lines.push('Languages / 语言能力'); lines.push('-'.repeat(30));
+    d.languages.forEach(l => lines.push(`${l.name} - ${l.level}`));
+  }
+  downloadFile('resume.txt', lines.join('\n'), 'text/plain;charset=utf-8');
+  showToast('TXT exported / TXT导出成功');
+}
+
+async function aiPolishWorkDesc(workId) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work || !work.description.trim()) {
+    showToast('Please fill in the work description first / 请先填写工作描述', 'error');
+    return;
+  }
+  const btn = document.getElementById(`polishDesc_${workId}`);
+  const box = document.getElementById(`polishDescBox_${workId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 润色中';
+  box.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/polish/description', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: work.description, context: `${work.position} at ${work.company}` })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const polished = json.data.result;
+      box.innerHTML = `
+        <div class="polish-result-box">
+          <div class="polish-result-title">
+            <span>✨ AI Polished Result / AI润色结果</span>
+            <button class="apply-btn" onclick="applyPolishedWorkDesc('${workId}')">Apply / 应用</button>
+          </div>
+          <div class="polish-text" id="polishedDescText_${workId}">${polished.replace(/\n/g, '<br>')}</div>
+        </div>
+      `;
+      showToast('Polishing complete / 润色完成');
+    } else {
+      showToast('Polishing failed / 润色失败', 'error');
+    }
+  } catch (e) {
+    showToast('Polishing failed / 润色失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Polish / 润色';
+  }
+}
+
+function applyPolishedWorkDesc(workId) {
+  const text = document.getElementById(`polishedDescText_${workId}`).innerText;
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (work) {
+    work.description = text;
+    document.getElementById(`workDesc_${workId}`).value = text;
+    document.getElementById(`polishDescBox_${workId}`).innerHTML = '';
+    updatePreview();
+    showToast('Applied result / 已应用润色结果');
+  }
+}
+
+async function aiAskQuestions(workId) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work || !work.description.trim()) {
+    showToast('Please fill in the work description first / 请先填写工作描述', 'error');
+    return;
+  }
+  const btn = document.getElementById(`askQ_${workId}`);
+  const box = document.getElementById(`questionBox_${workId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 思考中';
+  box.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: work.description })
+    });
+    const json = await res.json();
+    if (json.code === 0 && json.data.questions && json.data.questions.length > 0) {
+      box.innerHTML = `
+        <div class="question-box">
+          <div class="question-box-title">💡 Guided Questions - Answer these to enrich your experience / 引导思考 - 回答这些问题让经历更丰富</div>
+          ${json.data.questions.map(q => `<div class="question-item">${q}</div>`).join('')}
+        </div>
+      `;
+      showToast('Questions generated / 问题已生成');
+    } else {
+      showToast('Failed / 生成失败', 'error');
+    }
+  } catch (e) {
+    showToast('Generation failed / 生成失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '💡 引导提问';
+  }
+}
+
+async function aiPolishAchievements(workId) {
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work || work.achievements.length === 0) {
+    showToast('Please add at least one achievement first / 请先添加至少一条成就', 'error');
+    return;
+  }
+  const btn = document.getElementById(`polishAch_${workId}`);
+  const box = document.getElementById(`polishAchBox_${workId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 优化中';
+  box.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/polish/achievements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ achievements: work.achievements, context: `${work.position} at ${work.company}` })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const polished = json.data.result;
+      box.innerHTML = `
+        <div class="polish-result-box">
+          <div class="polish-result-title">
+            <span>✨ AI Optimization Result / AI优化结果</span>
+            <button class="apply-btn" onclick="applyPolishedAch('${workId}')">Apply All / 应用全部</button>
+          </div>
+          <div class="polish-text" id="polishedAchText_${workId}">${polished.map((a, i) => `${i + 1}. ${a}`).join('<br>')}</div>
+        </div>
+      `;
+      showToast('Optimization complete / 优化完成');
+    } else {
+      showToast('Optimization failed / 优化失败', 'error');
+    }
+  } catch (e) {
+    showToast('Optimization failed / 优化失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Optimize Achievements / 优化成就';
+  }
+}
+
+function applyPolishedAch(workId) {
+  const text = document.getElementById(`polishedAchText_${workId}`).innerText;
+  const lines = text.split('\n').map(l => l.replace(/^\d+\.\s*/, '').trim()).filter(l => l);
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (work) {
+    work.achievements = lines;
+    renderWorkList();
+    updatePreview();
+    showToast('Optimization applied / 已应用优化结果');
+  }
+}
+
+async function aiPolishProjectDesc(projId) {
+  const proj = resumeData.projects.find(p => p.id === projId);
+  if (!proj || !proj.description.trim()) {
+    showToast('Please fill in the project description first / 请先填写项目描述', 'error');
+    return;
+  }
+  const btn = document.getElementById(`polishProjDesc_${projId}`);
+  const box = document.getElementById(`polishProjDescBox_${projId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 润色中';
+  box.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/polish/description', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: proj.description, context: `${proj.name} - ${proj.role}` })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      box.innerHTML = `
+        <div class="polish-result-box">
+          <div class="polish-result-title">
+            <span>✨ AI润色结果</span>
+            <button class="apply-btn" onclick="applyPolishedProjDesc('${projId}')">Apply / 应用</button>
+          </div>
+          <div class="polish-text" id="polishedProjDescText_${projId}">${json.data.result.replace(/\n/g, '<br>')}</div>
+        </div>
+      `;
+      showToast('Polishing complete / 润色完成');
+    } else {
+      showToast('Polishing failed / 润色失败', 'error');
+    }
+  } catch (e) {
+    showToast('Polishing failed / 润色失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Polish / 润色';
+  }
+}
+
+function applyPolishedProjDesc(projId) {
+  const text = document.getElementById(`polishedProjDescText_${projId}`).innerText;
+  const proj = resumeData.projects.find(p => p.id === projId);
+  if (proj) {
+    proj.description = text;
+    document.getElementById(`projDesc_${projId}`).value = text;
+    document.getElementById(`polishProjDescBox_${projId}`).innerHTML = '';
+    updatePreview();
+    showToast('Applied result / 已应用润色结果');
+  }
+}
+
+async function aiPolishProjectAch(projId) {
+  const proj = resumeData.projects.find(p => p.id === projId);
+  if (!proj || proj.achievements.length === 0) {
+    showToast('请先添加至少一条项目成果', 'error');
+    return;
+  }
+  const btn = document.getElementById(`polishProjAch_${projId}`);
+  const box = document.getElementById(`polishProjAchBox_${projId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 优化中';
+  box.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/polish/achievements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ achievements: proj.achievements, context: `${proj.name} - ${proj.role}` })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const polished = json.data.result;
+      box.innerHTML = `
+        <div class="polish-result-box">
+          <div class="polish-result-title">
+            <span>✨ AI Optimization Result / AI优化结果</span>
+            <button class="apply-btn" onclick="applyPolishedProjAch('${projId}')">Apply All / 应用全部</button>
+          </div>
+          <div class="polish-text" id="polishedProjAchText_${projId}">${polished.map((a, i) => `${i + 1}. ${a}`).join('<br>')}</div>
+        </div>
+      `;
+      showToast('Optimization complete / 优化完成');
+    } else {
+      showToast('Optimization failed / 优化失败', 'error');
+    }
+  } catch (e) {
+    showToast('Optimization failed / 优化失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Optimize / 优化';
+  }
+}
+
+function applyPolishedProjAch(projId) {
+  const text = document.getElementById(`polishedProjAchText_${projId}`).innerText;
+  const lines = text.split('\n').map(l => l.replace(/^\d+\.\s*/, '').trim()).filter(l => l);
+  const proj = resumeData.projects.find(p => p.id === projId);
+  if (proj) {
+    proj.achievements = lines;
+    renderProjectList();
+    updatePreview();
+    showToast('Optimization applied / 已应用优化结果');
+  }
+}
+
+async function quickGenSummary() {
+  collectAllData();
+  const targetPos = document.getElementById('title')?.value || '';
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 生成中';
+  try {
+    const res = await fetch('/api/ai/summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_position: targetPos, resume: resumeData })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      document.getElementById('summary').value = json.data.summary;
+      resumeData.summary = json.data.summary;
+      updatePreview();
+      showToast('Summary generated / 个人简介已生成');
+    } else {
+      showToast('Failed / 生成失败', 'error');
+    }
+  } catch (e) {
+    showToast('Generation failed / 生成失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ AI生成';
+  }
+}
+
+async function generateAISummary() {
+  collectAllData();
+  const targetPos = document.getElementById('targetPosition').value;
+  const btn = document.getElementById('genSummaryBtn');
+  const resultDiv = document.getElementById('summaryAIResult');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 生成中';
+  resultDiv.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_position: targetPos, resume: resumeData })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      resultDiv.innerHTML = `
+        <div class="summary-ai-section">
+          <div class="summary-ai-header">
+            <span class="summary-ai-title">✨ AI生成结果</span>
+            <button class="apply-btn" onclick="applyAISummary()" style="padding:5px 12px;font-size:11px;">Apply to Resume / 应用到简历</button>
+          </div>
+          <div id="aiSummaryText" style="font-size:12px;color:#553c9a;line-height:1.6;">${json.data.summary.replace(/\n/g, '<br>')}</div>
+        </div>
+      `;
+      showToast('Summary generated / 简介已生成');
+    } else {
+      showToast('Failed / 生成失败', 'error');
+    }
+  } catch (e) {
+    showToast('Generation failed / 生成失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ 一键生成简介';
+  }
+}
+
+function applyAISummary() {
+  const text = document.getElementById('aiSummaryText').innerText;
+  document.getElementById('summary').value = text;
+  resumeData.summary = text;
+  updatePreview();
+  showToast('Applied / 已应用到简历');
+}
+
+async function analyzeJD() {
+  const jdText = document.getElementById('jdText').value.trim();
+  if (!jdText) {
+    showToast('Please paste the job description first / 请先粘贴职位描述', 'error');
+    return;
+  }
+  collectAllData();
+  const allSkills = [];
+  resumeData.skills.forEach(s => allSkills.push(...s.items));
+  resumeData.projects.forEach(p => allSkills.push(...p.technologies));
+  const btn = document.getElementById('analyzeBtn');
+  const resultDiv = document.getElementById('analysisResult');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> 分析中，请稍候';
+  resultDiv.innerHTML = '';
+  try {
+    const res = await fetch('/api/ai/skills/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jd_text: jdText,
+        user_skills: [...new Set(allSkills)],
+        resume_summary: resumeData.summary
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const data = json.data;
+      resultDiv.innerHTML = `
+        <div class="analysis-result">
+          <div class="score-card">
+            <div class="score-number">${data.match_score || 0}%</div>
+            <div class="score-label">Skill Match Rate / 技能匹配度</div>
+          </div>
+          ${data.matched_keywords && data.matched_keywords.length > 0 ? `
+          <div class="keywords-section">
+            <div class="keywords-section-title">✅ Matched Skills / 已具备的技能 (${data.matched_keywords.length})</div>
+            <div>${data.matched_keywords.map(k => `<span class="keyword-tag keyword-matched">${k}</span>`).join('')}</div>
+          </div>
+          ` : ''}
+          ${data.missing_keywords && data.missing_keywords.length > 0 ? `
+          <div class="keywords-section">
+            <div class="keywords-section-title">⚠️ Skills to Add / 建议补充的技能 (${data.missing_keywords.length})</div>
+            <div>${data.missing_keywords.map(k => `<span class="keyword-tag keyword-missing">${k}</span>`).join('')}</div>
+          </div>
+          ` : ''}
+          ${data.suggestions && data.suggestions.length > 0 ? `
+          <div class="keywords-section">
+            <div class="keywords-section-title">💡 Optimization Suggestions / 优化建议</div>
+            <ul class="suggestions-list">
+              ${data.suggestions.map(s => `<li class="suggestion-item">${s}</li>`).join('')}
+            </ul>
+          </div>
+          ` : ''}
+        </div>
+      `;
+      showToast('Analysis complete / 分析完成');
+    } else {
+      showToast('Analysis failed / 分析失败', 'error');
+    }
+  } catch (e) {
+    showToast('Analysis failed / 分析失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Start Analysis / 开始分析';
+  }
+}
+
+async function exportPDF() {
+  collectAllData();
+  const template = document.getElementById('templateSelect').value;
+  
+  try {
+    const res = await fetch('/api/export/pdf?template=' + template, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(resumeData)
+    });
+    
+    if (res.ok) {
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('PDF exported / PDF导出成功');
+    } else {
+      const json = await res.json();
+      showToast('PDF export failed / PDF导出失败: ' + (json.message || 'Unknown error'), 'error');
+    }
+  } catch (e) {
+    showToast('PDF export failed / PDF导出失败: ' + e.message, 'error');
+  }
+}
+
+renderWorkList();
+renderEduList();
+renderProjectList();
+renderSkillList();
+renderAwardList();
+renderLangList();
+updatePreview();
+</script>
+</body>
+</html>
