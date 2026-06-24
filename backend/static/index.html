@@ -2679,14 +2679,14 @@ async function startMockInterview() {
         </div>
         <div id="mockQuestionsList">
           ${session.questions.map((q, i) => `
-            <div class="interview-question-card">
+            <div class="interview-question-card" data-question-index="${i}" data-question-type="${q.type}">
               <div class="interview-question-header">
                 <span class="interview-question-type type-${q.type}">${q.type}</span>
                 <span style="font-size:11px;color:#718096;">Question ${i + 1}</span>
               </div>
               <div class="interview-question-text">${escapeHtml(q.question)}</div>
               <textarea class="response-input" id="mockResponse_${i}" placeholder="Type your answer here... / 在此输入您的回答..."></textarea>
-              <button class="ai-btn ai-btn-small" style="margin-top:8px;" onclick="evaluateMockResponse(${i}, '${escapeHtml(q.question).replace(/'/g, "\\'")}', '${q.type}')">📊 Evaluate / 评估</button>
+              <button class="ai-btn ai-btn-small evaluate-btn" style="margin-top:8px;" data-index="${i}">📊 Evaluate / 评估</button>
               <div id="mockEval_${i}" style="display:none;"></div>
             </div>
           `).join('')}
@@ -2701,7 +2701,13 @@ async function startMockInterview() {
   }
 }
 
-async function evaluateMockResponse(index, question, questionType) {
+async function evaluateMockResponse(index) {
+  const card = document.querySelector(`[data-question-index="${index}"]`);
+  if (!card) return;
+  
+  const question = card.querySelector('.interview-question-text').textContent;
+  const questionType = card.dataset.questionType;
+  
   const response = document.getElementById(`mockResponse_${index}`).value;
   if (!response.trim()) {
     showToast('Please enter your answer first / 请先输入您的回答', 'error');
@@ -2764,6 +2770,13 @@ async function evaluateMockResponse(index, question, questionType) {
     evalDiv.innerHTML = '<div style="color:#f56565;font-size:12px;">Error: ' + e.message + '</div>';
   }
 }
+
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('evaluate-btn')) {
+    const index = e.target.dataset.index;
+    evaluateMockResponse(index);
+  }
+});
 
 async function generateStarResponse() {
   collectAllData();
