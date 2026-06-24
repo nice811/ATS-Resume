@@ -10,6 +10,7 @@ from exporter import Exporter
 from ai_features import ContentPolisher, SummaryGenerator, SkillMatcher
 from resume_analyzer import ResumeAnalyzer, JobSuggestionEngine
 from version_manager import VersionManager, ShareManager
+from interview_prep import InterviewPreparer, PortfolioManager
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)
@@ -23,6 +24,8 @@ resume_analyzer = ResumeAnalyzer()
 job_suggestion_engine = JobSuggestionEngine()
 version_manager = VersionManager()
 share_manager = ShareManager()
+interview_preparer = InterviewPreparer()
+portfolio_manager = PortfolioManager()
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -613,6 +616,104 @@ def view_share(share_token):
     resume = ResumeData.from_dict(resume_data)
     html = template_engine.render(resume, template)
     return Response(html, mimetype='text/html')
+
+
+@app.route('/api/interview/questions', methods=['POST'])
+def generate_interview_questions():
+    data = request.get_json() or {}
+    resume_data = data.get('resume', {})
+    target_position = data.get('target_position', '')
+    question_types = data.get('question_types', ['behavioral', 'technical', 'situational'])
+    count_per_type = int(data.get('count_per_type', 3))
+    
+    resume = ResumeData.from_dict(resume_data)
+    result = interview_preparer.generate_interview_questions(
+        resume, target_position, question_types, count_per_type
+    )
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/interview/star-response', methods=['POST'])
+def generate_star_response():
+    data = request.get_json() or {}
+    resume_data = data.get('resume', {})
+    question = data.get('question', '')
+    experience_type = data.get('experience_type', 'work')
+    
+    resume = ResumeData.from_dict(resume_data)
+    result = interview_preparer.generate_star_response(resume, question, experience_type)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/interview/mock-session', methods=['POST'])
+def create_mock_interview():
+    data = request.get_json() or {}
+    resume_data = data.get('resume', {})
+    target_position = data.get('target_position', '')
+    num_questions = int(data.get('num_questions', 5))
+    
+    resume = ResumeData.from_dict(resume_data)
+    result = interview_preparer.simulate_mock_interview(resume, target_position, num_questions)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/interview/evaluate', methods=['POST'])
+def evaluate_interview_response():
+    data = request.get_json() or {}
+    question = data.get('question', '')
+    response = data.get('response', '')
+    question_type = data.get('question_type', 'behavioral')
+    
+    result = interview_preparer.evaluate_response(question, response, question_type)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/portfolio/suggest', methods=['POST'])
+def suggest_portfolio_description():
+    data = request.get_json() or {}
+    project_name = data.get('project_name', '')
+    role = data.get('role', '')
+    technologies = data.get('technologies', [])
+    achievements = data.get('achievements', [])
+    
+    result = portfolio_manager.suggest_portfolio_description(
+        project_name, role, technologies, achievements
+    )
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/portfolio/validate', methods=['POST'])
+def validate_portfolio_attachment():
+    data = request.get_json() or {}
+    file_type = data.get('file_type', '')
+    file_size = int(data.get('file_size', 0))
+    
+    result = portfolio_manager.validate_attachment(file_type, file_size)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
 
 
 if __name__ == '__main__':

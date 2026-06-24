@@ -144,6 +144,31 @@
   .stat-card { background: #f7fafc; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #e2e8f0; }
   .stat-value { font-size: 20px; font-weight: 700; color: #667eea; }
   .stat-label { font-size: 11px; color: #718096; margin-top: 4px; }
+  .interview-question-card { background: #f7fafc; border-radius: 8px; padding: 14px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+  .interview-question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .interview-question-type { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .type-behavioral { background: #c6f6d5; color: #22543d; }
+  .type-technical { background: #bee3f8; color: #2a4365; }
+  .type-situational { background: #fefcbf; color: #744210; }
+  .type-custom { background: #e9d8fd; color: #553c9a; }
+  .interview-question-text { font-size: 13px; color: #2d3748; line-height: 1.5; margin-bottom: 10px; }
+  .star-section { background: white; border-radius: 6px; padding: 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; }
+  .star-label { font-size: 12px; font-weight: 600; color: #667eea; margin-bottom: 6px; }
+  .star-content { font-size: 12px; color: #4a5568; line-height: 1.5; }
+  .response-input { width: 100%; min-height: 100px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; font-family: inherit; resize: vertical; }
+  .response-input:focus { outline: none; border-color: #667eea; }
+  .evaluation-card { background: #f7fafc; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0; }
+  .evaluation-score { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .score-item { text-align: center; }
+  .score-item-value { font-size: 16px; font-weight: 700; color: #667eea; }
+  .score-item-label { font-size: 10px; color: #718096; }
+  .mock-session-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .mock-session-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .mock-session-meta { font-size: 12px; opacity: 0.9; }
+  .interview-tips-box { background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+  .interview-tips-title { font-size: 13px; font-weight: 600; color: #276749; margin-bottom: 8px; }
+  .interview-tip-item { font-size: 12px; color: #2f855a; margin-bottom: 4px; padding-left: 16px; position: relative; }
+  .interview-tip-item:before { content: '✓'; position: absolute; left: 0; color: #48bb78; }
   @media (max-width: 900px) {
     .main { flex-direction: column; }
     .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; max-height: 50vh; }
@@ -183,6 +208,7 @@
         <div class="nav-tab" data-tab="analyze" onclick="switchTab('analyze')">📊 Analytics</div>
         <div class="nav-tab" data-tab="versions" onclick="switchTab('versions')">📑 Versions</div>
         <div class="nav-tab" data-tab="share" onclick="switchTab('share')">🔗 Share</div>
+        <div class="nav-tab" data-tab="interview" onclick="switchTab('interview')">🎯 Interview</div>
       </div>
       
       <div class="form-section active" id="section-basic">
@@ -353,6 +379,58 @@
           <div class="empty-state">
             <p>No share links yet. Create a public link to share your resume / 暂无分享链接，创建公开链接分享您的简历</p>
           </div>
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-interview">
+        <div class="section-title">
+          <span>🎯 Interview Preparation / 面试准备</span>
+          <button class="ai-btn" onclick="generateInterviewQuestions()">📝 Generate Questions / 生成问题</button>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <div class="form-group">
+            <label>Target Position / 目标职位</label>
+            <input type="text" id="interviewTargetPosition" placeholder="e.g. Senior Frontend Engineer / 如：高级前端工程师">
+          </div>
+        </div>
+        
+        <div id="interviewTipsBox" style="display:none;"></div>
+        
+        <div id="interviewQuestionsContent">
+          <div class="empty-state">
+            <p>Click "Generate Questions" to get personalized interview questions / 点击"生成问题"获取个性化面试问题</p>
+          </div>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <div>
+          <div style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 10px;">
+            🎬 Mock Interview Session / 模拟面试
+          </div>
+          <div style="font-size: 12px; color: #718096; margin-bottom: 10px;">
+            Start a mock interview session to practice your responses / 开始模拟面试练习回答
+          </div>
+          <button class="ai-btn" onclick="startMockInterview()">🚀 Start Mock Interview / 开始模拟面试</button>
+          <div id="mockInterviewContent"></div>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <div>
+          <div style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 10px;">
+            ⭐ STAR Response Helper / STAR回答助手
+          </div>
+          <div style="font-size: 12px; color: #718096; margin-bottom: 10px;">
+            Generate STAR-structured response templates based on your experience / 根据经历生成STAR结构回答模板
+          </div>
+          <div class="form-group">
+            <label>Interview Question / 面试问题</label>
+            <input type="text" id="starQuestionInput" placeholder="e.g. Tell me about a challenging project / 如：描述一个有挑战的项目">
+          </div>
+          <button class="ai-btn" onclick="generateStarResponse()">✨ Generate STAR Template / 生成STAR模板</button>
+          <div id="starResponseContent"></div>
         </div>
       </div>
     </div>
@@ -2419,6 +2497,337 @@ function formatDate(isoString) {
 
 loadVersions();
 loadShares();
+
+let currentInterviewQuestions = [];
+
+async function generateInterviewQuestions() {
+  collectAllData();
+  const targetPosition = document.getElementById('interviewTargetPosition').value || resumeData.title;
+  const contentDiv = document.getElementById('interviewQuestionsContent');
+  const tipsBox = document.getElementById('interviewTipsBox');
+  
+  contentDiv.innerHTML = '<div style="text-align:center;padding:40px;"><div class="loading"></div><p style="margin-top:10px;color:#718096;">Generating questions... / 正在生成问题...</p></div>';
+  
+  try {
+    const res = await fetch('/api/interview/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resume: resumeData,
+        target_position: targetPosition,
+        question_types: ['behavioral', 'technical', 'situational'],
+        count_per_type: 3
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      currentInterviewQuestions = [];
+      const data = json.data;
+      
+      // Show tips
+      if (data.tips && data.tips.length > 0) {
+        tipsBox.style.display = 'block';
+        tipsBox.innerHTML = `
+          <div class="interview-tips-box">
+            <div class="interview-tips-title">💡 Interview Tips / 面试技巧</div>
+            ${data.tips.map(t => `<div class="interview-tip-item">${t}</div>`).join('')}
+          </div>
+        `;
+      }
+      
+      // Render questions
+      let questionsHtml = '';
+      
+      if (data.behavioral && data.behavioral.length > 0) {
+        questionsHtml += `<div style="font-size:14px;font-weight:600;color:#2d3748;margin-bottom:12px;">🧠 Behavioral Questions / 行为问题</div>`;
+        data.behavioral.forEach(q => {
+          currentInterviewQuestions.push(q);
+          questionsHtml += renderQuestionCard(q);
+        });
+      }
+      
+      if (data.technical && data.technical.length > 0) {
+        questionsHtml += `<div style="font-size:14px;font-weight:600;color:#2d3748;margin-bottom:12px;margin-top:16px;">💻 Technical Questions / 技术问题</div>`;
+        data.technical.forEach(q => {
+          currentInterviewQuestions.push(q);
+          questionsHtml += renderQuestionCard(q);
+        });
+      }
+      
+      if (data.situational && data.situational.length > 0) {
+        questionsHtml += `<div style="font-size:14px;font-weight:600;color:#2d3748;margin-bottom:12px;margin-top:16px;">🎯 Situational Questions / 情景问题</div>`;
+        data.situational.forEach(q => {
+          currentInterviewQuestions.push(q);
+          questionsHtml += renderQuestionCard(q);
+        });
+      }
+      
+      if (data.custom_based_on_resume && data.custom_based_on_resume.length > 0) {
+        questionsHtml += `<div style="font-size:14px;font-weight:600;color:#2d3748;margin-bottom:12px;margin-top:16px;">📋 Resume-Based Questions / 简历相关问题</div>`;
+        data.custom_based_on_resume.forEach(q => {
+          currentInterviewQuestions.push(q);
+          questionsHtml += renderQuestionCard(q);
+        });
+      }
+      
+      contentDiv.innerHTML = questionsHtml;
+      showToast('Questions generated / 问题已生成');
+    } else {
+      contentDiv.innerHTML = '<div class="empty-state"><p>Failed to generate questions / 生成问题失败</p></div>';
+    }
+  } catch (e) {
+    contentDiv.innerHTML = '<div class="empty-state"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+function renderQuestionCard(q) {
+  const typeClass = 'type-' + q.type;
+  const index = currentInterviewQuestions.length - 1;
+  return `
+    <div class="interview-question-card">
+      <div class="interview-question-header">
+        <span class="interview-question-type ${typeClass}">${q.type} / ${q.category}</span>
+        <button class="ai-btn ai-btn-small" onclick="prepareAnswerForQuestion(${index})">✨ Prepare Answer / 准备回答</button>
+      </div>
+      <div class="interview-question-text">${escapeHtml(q.question)}</div>
+      <div id="answerBox_${index}" style="display:none;"></div>
+    </div>
+  `;
+}
+
+async function prepareAnswerForQuestion(index) {
+  const q = currentInterviewQuestions[index];
+  if (!q) return;
+  
+  const box = document.getElementById(`answerBox_${index}`);
+  box.style.display = 'block';
+  box.innerHTML = '<div style="text-align:center;padding:20px;"><div class="loading"></div></div>';
+  
+  try {
+    const res = await fetch('/api/interview/star-response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resume: resumeData,
+        question: q.question,
+        experience_type: q.type === 'technical' ? 'project' : 'work'
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const data = json.data;
+      box.innerHTML = `
+        <div style="margin-top:10px;">
+          <div style="font-size:12px;font-weight:600;color:#667eea;margin-bottom:8px;">⭐ STAR Template / STAR模板</div>
+          <div class="star-section">
+            <div class="star-label">S - Situation / 情境</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.situation || data.star_structure.situation)}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">T - Task / 任务</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.task || data.star_structure.task)}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">A - Action / 行动</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.action || data.star_structure.action)}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">R - Result / 结果</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.result || data.star_structure.result)}</div>
+          </div>
+          ${data.tips && data.tips.length > 0 ? `
+          <div style="font-size:11px;color:#718096;margin-top:8px;">
+            💡 Tips: ${data.tips.join(' | ')}
+          </div>
+          ` : ''}
+        </div>
+      `;
+    } else {
+      box.innerHTML = '<div style="color:#f56565;font-size:12px;">Failed to generate template / 生成模板失败</div>';
+    }
+  } catch (e) {
+    box.innerHTML = '<div style="color:#f56565;font-size:12px;">Error: ' + e.message + '</div>';
+  }
+}
+
+async function startMockInterview() {
+  collectAllData();
+  const targetPosition = document.getElementById('interviewTargetPosition').value || resumeData.title;
+  const contentDiv = document.getElementById('mockInterviewContent');
+  
+  contentDiv.innerHTML = '<div style="text-align:center;padding:40px;"><div class="loading"></div><p style="margin-top:10px;color:#718096;">Creating session... / 创建会话...</p></div>';
+  
+  try {
+    const res = await fetch('/api/interview/mock-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resume: resumeData,
+        target_position: targetPosition,
+        num_questions: 5
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const session = json.data;
+      contentDiv.innerHTML = `
+        <div class="mock-session-card" style="margin-top:16px;">
+          <div class="mock-session-title">🎬 Mock Interview Session #${session.session_id}</div>
+          <div class="mock-session-meta">
+            Position: ${escapeHtml(session.target_position)} | Questions: ${session.total_questions} | Time: ${session.time_limit_minutes} min
+          </div>
+        </div>
+        <div id="mockQuestionsList">
+          ${session.questions.map((q, i) => `
+            <div class="interview-question-card">
+              <div class="interview-question-header">
+                <span class="interview-question-type type-${q.type}">${q.type}</span>
+                <span style="font-size:11px;color:#718096;">Question ${i + 1}</span>
+              </div>
+              <div class="interview-question-text">${escapeHtml(q.question)}</div>
+              <textarea class="response-input" id="mockResponse_${i}" placeholder="Type your answer here... / 在此输入您的回答..."></textarea>
+              <button class="ai-btn ai-btn-small" style="margin-top:8px;" onclick="evaluateMockResponse(${i}, '${escapeHtml(q.question).replace(/'/g, "\\'")}', '${q.type}')">📊 Evaluate / 评估</button>
+              <div id="mockEval_${i}" style="display:none;"></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      showToast('Mock session created / 模拟会话已创建');
+    } else {
+      contentDiv.innerHTML = '<div class="empty-state"><p>Failed to create session / 创建会话失败</p></div>';
+    }
+  } catch (e) {
+    contentDiv.innerHTML = '<div class="empty-state"><p>Error: ' + e.message + '</p></div>';
+  }
+}
+
+async function evaluateMockResponse(index, question, questionType) {
+  const response = document.getElementById(`mockResponse_${index}`).value;
+  if (!response.trim()) {
+    showToast('Please enter your answer first / 请先输入您的回答', 'error');
+    return;
+  }
+  
+  const evalDiv = document.getElementById(`mockEval_${index}`);
+  evalDiv.style.display = 'block';
+  evalDiv.innerHTML = '<div style="text-align:center;padding:20px;"><div class="loading"></div></div>';
+  
+  try {
+    const res = await fetch('/api/interview/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: question,
+        response: response,
+        question_type: questionType
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const data = json.data;
+      evalDiv.innerHTML = `
+        <div class="evaluation-card" style="margin-top:10px;">
+          <div style="font-size:13px;font-weight:600;color:#2d3748;margin-bottom:10px;">
+            📊 Evaluation Result / 评估结果
+            <span class="grade-badge grade-${data.grade.toLowerCase()}" style="margin-left:8px;">${data.grade}</span>
+          </div>
+          <div class="evaluation-score">
+            <div class="score-item">
+              <div class="score-item-value">${data.scores.structure}%</div>
+              <div class="score-item-label">Structure</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-value">${data.scores.quantification}%</div>
+              <div class="score-item-label">Quantification</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-value">${data.scores.depth}%</div>
+              <div class="score-item-label">Depth</div>
+            </div>
+            <div class="score-item">
+              <div class="score-item-value">${data.scores.action_focus}%</div>
+              <div class="score-item-label">Action Focus</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#4a5568;margin-bottom:8px;">${data.overall_feedback}</div>
+          ${data.feedback && data.feedback.length > 0 ? `
+          <div style="font-size:11px;color:#718096;">
+            💡 Suggestions: ${data.feedback.join(' | ')}
+          </div>
+          ` : ''}
+        </div>
+      `;
+    } else {
+      evalDiv.innerHTML = '<div style="color:#f56565;font-size:12px;">Evaluation failed / 评估失败</div>';
+    }
+  } catch (e) {
+    evalDiv.innerHTML = '<div style="color:#f56565;font-size:12px;">Error: ' + e.message + '</div>';
+  }
+}
+
+async function generateStarResponse() {
+  collectAllData();
+  const question = document.getElementById('starQuestionInput').value;
+  if (!question.trim()) {
+    showToast('Please enter a question / 请输入问题', 'error');
+    return;
+  }
+  
+  const contentDiv = document.getElementById('starResponseContent');
+  contentDiv.innerHTML = '<div style="text-align:center;padding:40px;"><div class="loading"></div><p style="margin-top:10px;color:#718096;">Generating STAR template... / 正在生成STAR模板...</p></div>';
+  
+  try {
+    const res = await fetch('/api/interview/star-response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resume: resumeData,
+        question: question,
+        experience_type: 'work'
+      })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      const data = json.data;
+      contentDiv.innerHTML = `
+        <div style="margin-top:16px;">
+          <div class="star-section">
+            <div class="star-label">S - Situation / 情境</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.situation || 'Describe the context and background')}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">T - Task / 任务</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.task || 'Explain your responsibility')}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">A - Action / 行动</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.action || 'Detail the steps you took')}</div>
+          </div>
+          <div class="star-section">
+            <div class="star-label">R - Result / 结果</div>
+            <div class="star-content">${escapeHtml(data.suggested_content.result || 'Share the outcome')}</div>
+          </div>
+          ${data.example_response ? `
+          <div style="margin-top:12px;padding:12px;background:#ebf8ff;border-radius:6px;border:1px solid #90cdf4;">
+            <div style="font-size:12px;font-weight:600;color:#2b6cb0;margin-bottom:6px;">📝 Example Response / 示例回答</div>
+            <div style="font-size:12px;color:#2c5282;line-height:1.5;white-space:pre-wrap;">${escapeHtml(data.example_response)}</div>
+          </div>
+          ` : ''}
+          ${data.tips && data.tips.length > 0 ? `
+          <div style="font-size:11px;color:#718096;margin-top:8px;">
+            💡 Tips: ${data.tips.join(' | ')}
+          </div>
+          ` : ''}
+        </div>
+      `;
+      showToast('STAR template generated / STAR模板已生成');
+    } else {
+      contentDiv.innerHTML = '<div style="color:#f56565;font-size:12px;margin-top:16px;">Failed to generate template / 生成模板失败</div>';
+    }
+  } catch (e) {
+    contentDiv.innerHTML = '<div style="color:#f56565;font-size:12px;margin-top:16px;">Error: ' + e.message + '</div>';
+  }
+}
 </script>
 </body>
 </html>
