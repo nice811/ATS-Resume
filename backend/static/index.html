@@ -89,6 +89,61 @@
   .summary-ai-title { font-size: 12px; font-weight: 600; color: #553c9a; }
   .loading { display: inline-block; width: 12px; height: 12px; border: 2px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .autocomplete-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; max-height: 200px; overflow-y: auto; }
+  .autocomplete-item { padding: 10px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+  .autocomplete-item:hover, .autocomplete-item.active { background: #f7fafc; color: #667eea; }
+  .position-relative { position: relative; }
+  .suggestion-box { background: #f0fff4; border: 1px solid #9ae6b4; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+  .suggestion-box-title { font-size: 12px; font-weight: 600; color: #276749; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .suggestion-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .suggestion-tag { padding: 4px 10px; background: white; border: 1px solid #c6f6d5; border-radius: 12px; font-size: 11px; color: #276749; cursor: pointer; transition: all 0.2s; }
+  .suggestion-tag:hover { background: #c6f6d5; }
+  .suggestion-list { list-style: none; padding: 0; margin: 0; }
+  .suggestion-list-item { padding: 6px 10px; font-size: 12px; color: #2f855a; cursor: pointer; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .suggestion-list-item:hover { background: #c6f6d5; }
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal { background: white; border-radius: 12px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+  .modal-title { font-size: 16px; font-weight: 600; color: #2d3748; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #718096; }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
+  .version-item { padding: 12px; background: #f7fafc; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e2e8f0; }
+  .version-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .version-name { font-weight: 600; font-size: 13px; color: #2d3748; }
+  .version-date { font-size: 11px; color: #a0aec0; }
+  .version-desc { font-size: 12px; color: #718096; margin-bottom: 8px; }
+  .version-actions { display: flex; gap: 6px; }
+  .version-btn { padding: 4px 10px; border: none; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .version-btn-restore { background: #bee3f8; color: #2b6cb0; }
+  .version-btn-restore:hover { background: #90cdf4; }
+  .version-btn-delete { background: #fed7d7; color: #c53030; }
+  .version-btn-delete:hover { background: #feb2b2; }
+  .share-item { padding: 12px; background: #f7fafc; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e2e8f0; }
+  .share-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .share-title { font-weight: 600; font-size: 13px; color: #2d3748; }
+  .share-link { font-size: 12px; color: #667eea; word-break: break-all; margin-bottom: 6px; font-family: monospace; background: white; padding: 6px 10px; border-radius: 4px; border: 1px solid #e2e8f0; }
+  .share-meta { font-size: 11px; color: #a0aec0; display: flex; gap: 12px; }
+  .chart-container { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+  .chart-title { font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 12px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { width: 100px; font-size: 12px; color: #4a5568; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 20px; background: #edf2f7; border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.5s ease; }
+  .bar-value { width: 40px; font-size: 12px; color: #718096; flex-shrink: 0; }
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#667eea var(--progress), #e2e8f0 0); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .score-circle-inner { width: 90px; height: 90px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  .score-number { font-size: 28px; font-weight: 700; color: #667eea; }
+  .grade-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+  .grade-a { background: #c6f6d5; color: #22543d; }
+  .grade-b { background: #bee3f8; color: #2a4365; }
+  .grade-c { background: #fefcbf; color: #744210; }
+  .grade-d { background: #fed7d7; color: #742a2a; }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: #f7fafc; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #e2e8f0; }
+  .stat-value { font-size: 20px; font-weight: 700; color: #667eea; }
+  .stat-label { font-size: 11px; color: #718096; margin-top: 4px; }
   @media (max-width: 900px) {
     .main { flex-direction: column; }
     .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; max-height: 50vh; }
@@ -124,7 +179,10 @@
         <div class="nav-tab" data-tab="skill" onclick="switchTab('skill')">Skills</div>
         <div class="nav-tab" data-tab="award" onclick="switchTab('award')">Awards</div>
         <div class="nav-tab" data-tab="lang" onclick="switchTab('lang')">Languages</div>
-        <div class="nav-tab" data-tab="ai" onclick="switchTab('ai')">✨ AI Optimize</div>
+        <div class="nav-tab" data-tab="ai" onclick="switchTab('ai')">✨ AI</div>
+        <div class="nav-tab" data-tab="analyze" onclick="switchTab('analyze')">📊 Analytics</div>
+        <div class="nav-tab" data-tab="versions" onclick="switchTab('versions')">📑 Versions</div>
+        <div class="nav-tab" data-tab="share" onclick="switchTab('share')">🔗 Share</div>
       </div>
       
       <div class="form-section active" id="section-basic">
@@ -259,6 +317,42 @@
             🔍 Start Analysis / 开始分析
           </button>
           <div id="analysisResult"></div>
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-analyze">
+        <div class="section-title">
+          <span>📊 Resume Analytics / 简历分析</span>
+          <button class="ai-btn" onclick="runResumeAnalysis()">🔍 Analyze / 分析</button>
+        </div>
+        <div id="analysisContent">
+          <div class="empty-state">
+            <p>Click "Analyze" to get detailed resume insights / 点击"分析"获取详细的简历洞察</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-versions">
+        <div class="section-title">
+          <span>📑 Version Management / 版本管理</span>
+          <button class="add-btn" onclick="saveNewVersion()">💾 Save Version / 保存</button>
+        </div>
+        <div id="versionsList">
+          <div class="empty-state">
+            <p>No saved versions yet. Click "Save Version" to create a snapshot / 暂无保存的版本，点击"保存版本"创建快照</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section" id="section-share">
+        <div class="section-title">
+          <span>🔗 Share Resume / 分享简历</span>
+          <button class="add-btn" onclick="createShareLink()">📤 Create Link / 创建链接</button>
+        </div>
+        <div id="sharesList">
+          <div class="empty-state">
+            <p>No share links yet. Create a public link to share your resume / 暂无分享链接，创建公开链接分享您的简历</p>
+          </div>
         </div>
       </div>
     </div>
@@ -398,9 +492,10 @@ function renderWorkList() {
           <label>Company / 公司名称</label>
           <input type="text" value="${w.company}" oninput="updateWorkField('${w.id}','company',this.value)">
         </div>
-        <div class="form-group">
+        <div class="form-group position-relative">
           <label>Position / 职位</label>
-          <input type="text" value="${w.position}" oninput="updateWorkField('${w.id}','position',this.value)">
+          <input type="text" value="${w.position}" oninput="onPositionInput('${w.id}', this.value)" onfocus="showPositionSuggestions('${w.id}')" onblur="hidePositionSuggestionsDelayed('${w.id}')" autocomplete="off" id="positionInput_${w.id}">
+          <div class="autocomplete-dropdown" id="positionDropdown_${w.id}" style="display:none;"></div>
         </div>
       </div>
       <div class="form-row">
@@ -421,11 +516,13 @@ function renderWorkList() {
         <label style="display:flex;justify-content:space-between;align-items:center;">
           <span>Job Description / 工作描述</span>
           <div style="display:flex;gap:6px;">
+            <button class="ai-btn ai-btn-small" style="background:#f0fff4;color:#276749;" onclick="toggleJobSuggestions('${w.id}')" id="jobSuggestBtn_${w.id}">💡 Suggestions / 建议</button>
             <button class="ai-btn ai-btn-small" onclick="aiPolishWorkDesc('${w.id}')" id="polishDesc_${w.id}">✨ Polish / 润色</button>
             <button class="ai-btn ai-btn-small" style="background:#f0fff4;color:#276749;" onclick="aiAskQuestions('${w.id}')" id="askQ_${w.id}">💡 Guide / 引导</button>
           </div>
         </label>
         <textarea oninput="updateWorkField('${w.id}','description',this.value)" id="workDesc_${w.id}">${w.description}</textarea>
+        <div id="jobSuggestBox_${w.id}" style="display:none;margin-top:8px;"></div>
         <div id="questionBox_${w.id}"></div>
         <div id="polishDescBox_${w.id}"></div>
       </div>
@@ -1854,6 +1951,474 @@ renderSkillList();
 renderAwardList();
 renderLangList();
 updatePreview();
+
+let resumeId = localStorage.getItem('ats_resume_id') || '';
+if (!resumeId) {
+  resumeId = Math.random().toString(36).substr(2, 8);
+  localStorage.setItem('ats_resume_id', resumeId);
+}
+
+let positionSuggestionTimeout = null;
+let currentPositionDropdowns = {};
+
+async function onPositionInput(workId, value) {
+  updateWorkField(workId, 'position', value);
+  if (positionSuggestionTimeout) clearTimeout(positionSuggestionTimeout);
+  positionSuggestionTimeout = setTimeout(() => {
+    fetchPositionSuggestions(workId, value);
+  }, 300);
+}
+
+async function fetchPositionSuggestions(workId, keyword) {
+  if (!keyword || keyword.length < 1) {
+    hidePositionSuggestions(workId);
+    return;
+  }
+  try {
+    const res = await fetch(`/api/suggest/positions?keyword=${encodeURIComponent(keyword)}`);
+    const json = await res.json();
+    if (json.code === 0 && json.data && json.data.length > 0) {
+      showPositionDropdown(workId, json.data);
+    } else {
+      hidePositionSuggestions(workId);
+    }
+  } catch (e) {
+    hidePositionSuggestions(workId);
+  }
+}
+
+function showPositionDropdown(workId, positions) {
+  const dropdown = document.getElementById(`positionDropdown_${workId}`);
+  if (!dropdown) return;
+  dropdown.innerHTML = positions.map(p => `
+    <div class="autocomplete-item" onmousedown="selectPosition('${workId}', '${p.replace(/'/g, "\\'")}')">${p}</div>
+  `).join('');
+  dropdown.style.display = 'block';
+}
+
+function showPositionSuggestions(workId) {
+  const input = document.getElementById(`positionInput_${workId}`);
+  if (input && input.value) {
+    fetchPositionSuggestions(workId, input.value);
+  }
+}
+
+function hidePositionSuggestions(workId) {
+  const dropdown = document.getElementById(`positionDropdown_${workId}`);
+  if (dropdown) dropdown.style.display = 'none';
+}
+
+function hidePositionSuggestionsDelayed(workId) {
+  setTimeout(() => hidePositionSuggestions(workId), 200);
+}
+
+function selectPosition(workId, position) {
+  updateWorkField(workId, 'position', position);
+  const input = document.getElementById(`positionInput_${workId}`);
+  if (input) input.value = position;
+  hidePositionSuggestions(workId);
+  fetchJobInfo(workId, position);
+}
+
+async function toggleJobSuggestions(workId) {
+  const box = document.getElementById(`jobSuggestBox_${workId}`);
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work) return;
+  
+  if (box.style.display === 'none') {
+    box.style.display = 'block';
+    await fetchJobInfo(workId, work.position);
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+async function fetchJobInfo(workId, position) {
+  const box = document.getElementById(`jobSuggestBox_${workId}`);
+  if (!box) return;
+  if (!position || position.length < 1) {
+    box.innerHTML = '<div class="suggestion-box"><div class="suggestion-box-title">💡 Enter a position name to get suggestions / 输入职位名称获取建议</div></div>';
+    return;
+  }
+  try {
+    const res = await fetch(`/api/suggest/job-info?position=${encodeURIComponent(position)}`);
+    const json = await res.json();
+    if (json.code === 0 && json.data) {
+      const job = json.data;
+      box.innerHTML = `
+        <div class="suggestion-box">
+          <div class="suggestion-box-title">💡 ${escapeHtml(job.name)} - Smart Suggestions / 智能建议</div>
+          
+          <div style="margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:600;color:#276749;margin-bottom:6px;">📋 Common Responsibilities / 常见职责</div>
+            <ul class="suggestion-list">
+              ${job.common_responsibilities.map((r, i) => `
+                <li class="suggestion-list-item" onclick="insertResponsibility('${workId}', ${i})">
+                  <span>${escapeHtml(r)}</span>
+                  <span style="font-size:10px;">+ Add</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          
+          <div style="margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:600;color:#276749;margin-bottom:6px;">🏆 Achievement Templates / 成就模板</div>
+            <ul class="suggestion-list">
+              ${job.common_achievements.map((a, i) => `
+                <li class="suggestion-list-item" onclick="insertAchievementTemplate('${workId}', ${i})">
+                  <span>${escapeHtml(a)}</span>
+                  <span style="font-size:10px;">+ Add</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          
+          <div>
+            <div style="font-size:11px;font-weight:600;color:#276749;margin-bottom:6px;">🔑 Key Skills / 核心技能</div>
+            <div class="suggestion-tags">
+              ${job.key_skills.map(s => `
+                <span class="suggestion-tag" onclick="copySkill('${workId}', '${s.replace(/'/g, "\\'")}')">${s}</span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      currentPositionSuggestions[workId] = job;
+    } else {
+      box.innerHTML = '<div class="suggestion-box"><div class="suggestion-box-title">💡 No suggestions found for this position / 暂无该职位建议</div></div>';
+    }
+  } catch (e) {
+    box.innerHTML = '<div class="suggestion-box"><div class="suggestion-box-title">❌ Failed to load suggestions / 加载建议失败</div></div>';
+  }
+}
+
+function insertResponsibility(workId, index) {
+  const job = currentPositionSuggestions[workId];
+  if (!job) return;
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work) return;
+  const resp = job.common_responsibilities[index];
+  if (work.description) {
+    work.description += '\n' + resp;
+  } else {
+    work.description = resp;
+  }
+  document.getElementById(`workDesc_${workId}`).value = work.description;
+  updatePreview();
+  showToast('Responsibility added / 职责已添加');
+}
+
+function insertAchievementTemplate(workId, index) {
+  const job = currentPositionSuggestions[workId];
+  if (!job) return;
+  const work = resumeData.work_experience.find(w => w.id === workId);
+  if (!work) return;
+  const ach = job.common_achievements[index];
+  work.achievements.push(ach);
+  renderWorkList();
+  updatePreview();
+  showToast('Achievement template added / 成就模板已添加');
+}
+
+function copySkill(workId, skill) {
+  showToast('Skill copied: ' + skill + ' (add to Skills section) / 技能已复制');
+}
+
+async function runResumeAnalysis() {
+  collectAllData();
+  const jdText = document.getElementById('jdText')?.value || '';
+  const contentDiv = document.getElementById('analysisContent');
+  contentDiv.innerHTML = '<div style="text-align:center;padding:40px;"><div class="loading"></div><p style="margin-top:10px;color:#718096;">Analyzing resume... / 正在分析简历...</p></div>';
+  
+  try {
+    const res = await fetch('/api/analyze/resume', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ resume: resumeData, jd_text: jdText })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      renderAnalysisDashboard(json.data);
+    } else {
+      contentDiv.innerHTML = '<div class="empty-state"><p>Analysis failed / 分析失败</p></div>';
+    }
+  } catch (e) {
+    contentDiv.innerHTML = '<div class="empty-state"><p>Analysis failed: ' + e.message + '</p></div>';
+  }
+}
+
+function renderAnalysisDashboard(data) {
+  const contentDiv = document.getElementById('analysisContent');
+  const ats = data.ats_score;
+  const content = data.content_analysis;
+  const skills = data.skill_analysis;
+  const achievements = data.achievement_analysis;
+  const suggestions = data.suggestions;
+
+  const gradeClass = 'grade-' + ats.grade.toLowerCase();
+
+  contentDiv.innerHTML = `
+    <div class="chart-container">
+      <div style="text-align:center;">
+        <div class="score-circle" style="--progress: ${ats.total_score}%;">
+          <div class="score-circle-inner">
+            <div class="score-number">${ats.total_score}</div>
+            <div style="font-size:10px;color:#718096;">/ ${ats.max_score}</div>
+          </div>
+        </div>
+        <span class="grade-badge ${gradeClass}">Grade ${ats.grade} / 等级</span>
+        <div style="font-size:12px;color:#718096;margin-top:8px;">ATS Score / ATS 分数</div>
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <div class="chart-title">📊 Content Stats / 内容统计</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">${content.completeness_percentage}%</div>
+          <div class="stat-label">Completeness / 完整度</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${content.total_words}</div>
+          <div class="stat-label">Words / 字数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${ats.total_achievements}</div>
+          <div class="stat-label">Achievements / 成就数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${skills.total_skills}</div>
+          <div class="stat-label">Skills / 技能数</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <div class="chart-title">🏆 Achievement Quality / 成就质量</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <span class="bar-label">Quantified / 量化</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${achievements.quantified_ratio}%"></div>
+          </div>
+          <span class="bar-value">${achievements.quantified_ratio}%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Action Verbs / 动词</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${ats.action_verb_count ? Math.min(100, ats.action_verb_count * 20) : 0}%"></div>
+          </div>
+          <span class="bar-value">${ats.action_verb_count}</span>
+        </div>
+      </div>
+    </div>
+    
+    ${skills.category_distribution && skills.category_distribution.length > 0 ? `
+    <div class="chart-container">
+      <div class="chart-title">🛠 Skill Distribution / 技能分布</div>
+      <div class="bar-chart">
+        ${skills.top_categories.map(s => `
+          <div class="bar-row">
+            <span class="bar-label">${escapeHtml(s.category)}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${s.percentage}%"></div>
+            </div>
+            <span class="bar-value">${s.count}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ` : ''}
+    
+    ${suggestions && suggestions.length > 0 ? `
+    <div class="chart-container">
+      <div class="chart-title">💡 Improvement Suggestions / 改进建议</div>
+      <ul class="suggestions-list">
+        ${suggestions.map(s => `
+          <li class="suggestion-item" style="border-left-color: ${s.type === 'high' ? '#f56565' : s.type === 'medium' ? '#ed8936' : '#4299e1'};">
+            <strong>${escapeHtml(s.title)}</strong><br>
+            <span style="font-size:11px;color:#718096;">${escapeHtml(s.message)}</span>
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+    ` : ''}
+  `;
+}
+
+async function saveNewVersion() {
+  collectAllData();
+  const name = prompt('Enter version name / 输入版本名称:', '');
+  if (name === null) return;
+  const description = prompt('Enter description (optional) / 输入描述（选填）:', '') || '';
+  
+  try {
+    const res = await fetch(`/api/versions/${resumeId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ resume: resumeData, name: name, description: description })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      showToast('Version saved / 版本已保存');
+      loadVersions();
+    } else {
+      showToast('Failed to save version / 保存版本失败', 'error');
+    }
+  } catch (e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+}
+
+async function loadVersions() {
+  try {
+    const res = await fetch(`/api/versions/${resumeId}`);
+    const json = await res.json();
+    if (json.code === 0 && json.data && json.data.length > 0) {
+      const listDiv = document.getElementById('versionsList');
+      listDiv.innerHTML = json.data.map(v => `
+        <div class="version-item">
+          <div class="version-item-header">
+            <span class="version-name">${escapeHtml(v.name)}</span>
+            <span class="version-date">${formatDate(v.created_at)}</span>
+          </div>
+          ${v.description ? `<div class="version-desc">${escapeHtml(v.description)}</div>` : ''}
+          <div class="version-actions">
+            <button class="version-btn version-btn-restore" onclick="restoreVersion('${v.version_id}')">Restore / 恢复</button>
+            <button class="version-btn version-btn-delete" onclick="deleteVersion('${v.version_id}')">Delete / 删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    console.error('Load versions failed:', e);
+  }
+}
+
+async function restoreVersion(versionId) {
+  if (!confirm('Restore this version? Current changes will be lost. / 恢复此版本？当前更改将丢失。')) return;
+  try {
+    const res = await fetch(`/api/versions/${resumeId}/${versionId}/restore`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      resumeData = json.data;
+      fillFormFromData();
+      updatePreview();
+      showToast('Version restored / 版本已恢复');
+    } else {
+      showToast('Restore failed / 恢复失败', 'error');
+    }
+  } catch (e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+}
+
+async function deleteVersion(versionId) {
+  if (!confirm('Delete this version? / 删除此版本？')) return;
+  try {
+    const res = await fetch(`/api/versions/${resumeId}/${versionId}`, {
+      method: 'DELETE'
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      showToast('Version deleted / 版本已删除');
+      loadVersions();
+    } else {
+      showToast('Delete failed / 删除失败', 'error');
+    }
+  } catch (e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+}
+
+async function createShareLink() {
+  collectAllData();
+  const template = document.getElementById('templateSelect').value;
+  try {
+    const res = await fetch(`/api/shares/${resumeId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ resume: resumeData, template: template, title: resumeData.title || 'My Resume' })
+    });
+    const json = await res.json();
+    if (json.code === 0) {
+      showToast('Share link created / 分享链接已创建');
+      loadShares();
+    } else {
+      showToast('Failed to create share / 创建分享失败', 'error');
+    }
+  } catch (e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+}
+
+async function loadShares() {
+  try {
+    const res = await fetch(`/api/shares/${resumeId}`);
+    const json = await res.json();
+    if (json.code === 0 && json.data && json.data.length > 0) {
+      const listDiv = document.getElementById('sharesList');
+      listDiv.innerHTML = json.data.map(s => {
+        const shareUrl = `${window.location.origin}/share/${s.share_token}`;
+        return `
+        <div class="share-item">
+          <div class="share-item-header">
+            <span class="share-title">${escapeHtml(s.title)}</span>
+            <button class="version-btn version-btn-delete" onclick="deleteShare('${s.share_token}')">Delete / 删除</button>
+          </div>
+          <div class="share-link" onclick="copyShareLink('${shareUrl}')">${shareUrl}</div>
+          <div class="share-meta">
+            <span>👁 ${s.view_count} views / 浏览</span>
+            <span>📅 ${formatDate(s.created_at)}</span>
+            ${s.expires_at ? `<span>⏰ Expires / 到期: ${formatDate(s.expires_at)}</span>` : ''}
+          </div>
+        </div>
+      `}).join('');
+    }
+  } catch (e) {
+    console.error('Load shares failed:', e);
+  }
+}
+
+function copyShareLink(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    showToast('Link copied to clipboard / 链接已复制到剪贴板');
+  }).catch(() => {
+    showToast('Click to copy / 点击复制', 'success');
+  });
+}
+
+async function deleteShare(token) {
+  if (!confirm('Delete this share link? / 删除此分享链接？')) return;
+  try {
+    const res = await fetch(`/api/shares/${token}`, { method: 'DELETE' });
+    const json = await res.json();
+    if (json.code === 0) {
+      showToast('Share deleted / 分享已删除');
+      loadShares();
+    } else {
+      showToast('Delete failed / 删除失败', 'error');
+    }
+  } catch (e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+}
+
+function formatDate(isoString) {
+  if (!isoString) return '';
+  try {
+    const d = new Date(isoString);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch (e) {
+    return isoString;
+  }
+}
+
+loadVersions();
+loadShares();
 </script>
 </body>
 </html>

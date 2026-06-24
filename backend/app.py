@@ -8,6 +8,8 @@ from models import ResumeData, RESUME_JSON_SCHEMA
 from template_engine import TemplateEngine
 from exporter import Exporter
 from ai_features import ContentPolisher, SummaryGenerator, SkillMatcher
+from resume_analyzer import ResumeAnalyzer, JobSuggestionEngine
+from version_manager import VersionManager, ShareManager
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
 CORS(app)
@@ -17,6 +19,10 @@ exporter = Exporter(template_engine)
 content_polisher = ContentPolisher()
 summary_generator = SummaryGenerator()
 skill_matcher = SkillMatcher()
+resume_analyzer = ResumeAnalyzer()
+job_suggestion_engine = JobSuggestionEngine()
+version_manager = VersionManager()
+share_manager = ShareManager()
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -379,6 +385,234 @@ def ai_inject_keywords():
         'message': 'success',
         'data': {'result': result}
     })
+
+
+@app.route('/api/suggest/positions', methods=['GET'])
+def suggest_positions():
+    keyword = request.args.get('keyword', '')
+    limit = int(request.args.get('limit', 5))
+    positions = job_suggestion_engine.suggest_positions(keyword, limit)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': positions
+    })
+
+
+@app.route('/api/suggest/job-info', methods=['GET'])
+def get_job_info():
+    position = request.args.get('position', '')
+    job = job_suggestion_engine.match_job(position)
+    if not job:
+        return jsonify({
+            'code': 404,
+            'message': 'position not found',
+            'data': None
+        })
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': job
+    })
+
+
+@app.route('/api/suggest/responsibilities', methods=['GET'])
+def get_responsibilities():
+    position = request.args.get('position', '')
+    responsibilities = job_suggestion_engine.get_responsibilities(position)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': responsibilities
+    })
+
+
+@app.route('/api/suggest/achievements-template', methods=['GET'])
+def get_achievements_template():
+    position = request.args.get('position', '')
+    achievements = job_suggestion_engine.get_achievements_template(position)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': achievements
+    })
+
+
+@app.route('/api/suggest/key-skills', methods=['GET'])
+def get_key_skills():
+    position = request.args.get('position', '')
+    skills = job_suggestion_engine.get_key_skills(position)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': skills
+    })
+
+
+@app.route('/api/analyze/resume', methods=['POST'])
+def analyze_resume():
+    data = request.get_json() or {}
+    jd_text = data.get('jd_text', '')
+    resume_data = data.get('resume', {})
+    resume = ResumeData.from_dict(resume_data)
+    result = resume_analyzer.analyze(resume, jd_text)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': result
+    })
+
+
+@app.route('/api/versions/<resume_id>', methods=['GET'])
+def list_versions(resume_id):
+    versions = version_manager.list_versions(resume_id)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': versions
+    })
+
+
+@app.route('/api/versions/<resume_id>', methods=['POST'])
+def create_version(resume_id):
+    data = request.get_json() or {}
+    resume_data = data.get('resume', {})
+    version_name = data.get('name', '')
+    description = data.get('description', '')
+    version = version_manager.create_version(resume_id, resume_data, version_name, description)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': version
+    })
+
+
+@app.route('/api/versions/<resume_id>/<version_id>', methods=['GET'])
+def get_version(resume_id, version_id):
+    version = version_manager.get_version(resume_id, version_id)
+    if not version:
+        return jsonify({'code': 404, 'message': 'version not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': version
+    })
+
+
+@app.route('/api/versions/<resume_id>/<version_id>', methods=['PUT'])
+def update_version(resume_id, version_id):
+    data = request.get_json() or {}
+    name = data.get('name')
+    description = data.get('description')
+    version = version_manager.update_version(resume_id, version_id, name, description)
+    if not version:
+        return jsonify({'code': 404, 'message': 'version not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': version
+    })
+
+
+@app.route('/api/versions/<resume_id>/<version_id>', methods=['DELETE'])
+def delete_version(resume_id, version_id):
+    result = version_manager.delete_version(resume_id, version_id)
+    if not result:
+        return jsonify({'code': 404, 'message': 'version not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': {'deleted': True}
+    })
+
+
+@app.route('/api/versions/<resume_id>/<version_id>/restore', methods=['POST'])
+def restore_version(resume_id, version_id):
+    restored_data = version_manager.restore_version(resume_id, version_id)
+    if not restored_data:
+        return jsonify({'code': 404, 'message': 'version not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': restored_data
+    })
+
+
+@app.route('/api/versions/<resume_id>/diff', methods=['GET'])
+def diff_versions(resume_id):
+    version_a = request.args.get('a', '')
+    version_b = request.args.get('b', '')
+    diff = version_manager.diff_versions(resume_id, version_a, version_b)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': diff
+    })
+
+
+@app.route('/api/shares/<resume_id>', methods=['GET'])
+def list_shares(resume_id):
+    shares = share_manager.list_shares(resume_id)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': shares
+    })
+
+
+@app.route('/api/shares/<resume_id>', methods=['POST'])
+def create_share(resume_id):
+    data = request.get_json() or {}
+    resume_data = data.get('resume', {})
+    template = data.get('template', 'classic')
+    title = data.get('title', '')
+    expire_days = int(data.get('expire_days', 30))
+    share = share_manager.create_share(resume_id, resume_data, template, title, expire_days)
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': share
+    })
+
+
+@app.route('/api/shares/<share_token>', methods=['PUT'])
+def update_share(share_token):
+    data = request.get_json() or {}
+    enabled = data.get('enabled')
+    expire_days = data.get('expire_days')
+    title = data.get('title')
+    share = share_manager.update_share(share_token, enabled, expire_days, title)
+    if not share:
+        return jsonify({'code': 404, 'message': 'share not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': share
+    })
+
+
+@app.route('/api/shares/<share_token>', methods=['DELETE'])
+def delete_share(share_token):
+    result = share_manager.delete_share(share_token)
+    if not result:
+        return jsonify({'code': 404, 'message': 'share not found'}), 404
+    return jsonify({
+        'code': 0,
+        'message': 'success',
+        'data': {'deleted': True}
+    })
+
+
+@app.route('/share/<share_token>', methods=['GET'])
+def view_share(share_token):
+    share = share_manager.get_share(share_token)
+    if not share:
+        return 'Share link not found or expired', 404
+    resume_data = share['data']
+    template = share['meta'].get('template', 'classic')
+    resume = ResumeData.from_dict(resume_data)
+    html = template_engine.render(resume, template)
+    return Response(html, mimetype='text/html')
 
 
 if __name__ == '__main__':
